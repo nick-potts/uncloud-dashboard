@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/nick/Library/Application Support/Herd/bin/php84",
+            "args": [
+                "/Users/nick/dev/uncloud-dashboard/app/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

@@ -1,0 +1,16 @@
+import { defineConfig } from '@hey-api/openapi-ts';
+
+export default defineConfig({
+  input: "./openapi.json",
+  output: {
+    path: "src/api",
+  },
+  plugins: [
+    "zod",
+    "@tanstack/react-query",
+    {
+      name: "@hey-api/sdk",
+      validator: false,
+    },
+  ],
+});

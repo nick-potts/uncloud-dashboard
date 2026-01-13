@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go build:*)",
+      "Bash(go mod tidy:*)",
+      "Bash(go test:*)",
+      "Bash(php artisan make:controller:*)",
+      "Bash(grep:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "mcp__ide__getDiagnostics",
+      "WebFetch(domain:github.com)",
+      "mcp__jetbrains__list_directory_tree",
+      "Bash(go get:*)",
+      "Bash(php artisan:*)",
+      "Bash(cat:*)",
+      "Bash(go tool cover:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:webmeshproj.github.io)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
