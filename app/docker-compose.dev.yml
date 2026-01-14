@@ -1,0 +1,11 @@
+services:
+  uncloud-api:
+    build:
+      context: ../uncloud-api
+      dockerfile: Dockerfile
+    network_mode: host
+    environment:
+      UNCLOUD_API_PORT: "8081"
+      UNCLOUD_API_KEY: ${UNCLOUD_API_KEY:-dev-api-key}
+      UNCLOUD_TCP_ADDRESS: ${UNCLOUD_TCP_ADDRESS}
+    restart: unless-stopped

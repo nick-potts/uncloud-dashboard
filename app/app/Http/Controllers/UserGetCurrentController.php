@@ -10,7 +10,7 @@ use Illuminate\Container\Attributes\Authenticated;
 #[Group('User')]
 class UserGetCurrentController extends Controller
 {
-    public function __invoke(#[Authenticated] User $user)
+    public function __invoke(#[Authenticated] User $user): UserResource
     {
         return UserResource::make($user);
     }

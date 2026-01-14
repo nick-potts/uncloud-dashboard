@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Data\Compose;
+namespace App\Data\Cluster;
 
-class DeploymentConfig
+use Spatie\LaravelData\Data;
+
+class Config extends Data
 {
     /**
      * @param  ServiceConfig[]  $services

@@ -18,7 +18,7 @@ class ProjectCreateAction
 
         $project = Project::query()
             ->create([
-                'name' => ! empty($name) ? $name : ($this->generateRandomNameAction)(),
+                'name' => $name ?: ($this->generateRandomNameAction)(),
                 'workspace_id' => $workspace->id,
             ]);
 
@@ -26,8 +26,6 @@ class ProjectCreateAction
             'name' => 'Production',
             'workspace_id' => $workspace->id,
         ]);
-
-        $project->load('services');
 
         return $project;
     }

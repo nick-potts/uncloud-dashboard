@@ -15,7 +15,7 @@ readonly class ServiceCreateAction
     {
         return Service::query()
             ->create([
-                'name' => ! empty($name) ? $name : ($this->generateRandomNameAction)(),
+                'name' => $name ?: ($this->generateRandomNameAction)(),
                 'workspace_id' => $environment->workspace_id,
                 'project_id' => $environment->project_id,
                 'environment_id' => $environment->id,

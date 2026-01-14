@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 
-	"github.com/docker/docker/api/types/container"
 	"github.com/psviderski/uncloud/pkg/api"
 	uncloudclient "github.com/psviderski/uncloud/pkg/client"
 	"github.com/psviderski/uncloud/pkg/client/connector"
@@ -26,12 +26,27 @@ type Client struct {
 // New creates a new client connected via Unix socket.
 func New(socketPath string) (*Client, error) {
 	conn := connector.NewUnixConnector(socketPath)
+	return newWithConnector(conn)
+}
+
+// NewTCP creates a new client connected via TCP.
+// Used for e2e testing with ucind clusters.
+func NewTCP(address string) (*Client, error) {
+	addr, err := netip.ParseAddrPort(address)
+	if err != nil {
+		return nil, fmt.Errorf("parse TCP address: %w", err)
+	}
+	conn := connector.NewTCPConnector(addr)
+	return newWithConnector(conn)
+}
+
+func newWithConnector(conn uncloudclient.Connector) (*Client, error) {
 	clusterConn, err := conn.Connect(context.Background())
 	if err != nil {
 		return nil, fmt.Errorf("connect to uncloud cluster: %w", err)
 	}
 
-	c, err := uncloudclient.New(context.Background(), connector.NewUnixConnector(socketPath))
+	c, err := uncloudclient.New(context.Background(), conn)
 	if err != nil {
 		clusterConn.Close()
 		return nil, fmt.Errorf("connect to uncloud daemon: %w", err)
@@ -54,71 +69,52 @@ func (c *Client) Ping(ctx context.Context) error {
 	return err
 }
 
-// ListServices returns all services in the cluster.
-func (c *Client) ListServices(ctx context.Context) ([]api.Service, error) {
-	return c.client.ListServices(ctx)
-}
-
-// InspectService returns details about a specific service.
-func (c *Client) InspectService(ctx context.Context, nameOrID string) (api.Service, error) {
-	return c.client.InspectService(ctx, nameOrID)
-}
-
-// RunService deploys a new service.
-func (c *Client) RunService(ctx context.Context, spec api.ServiceSpec) (api.RunServiceResponse, error) {
-	return c.client.RunService(ctx, spec)
-}
-
-// RemoveService removes a service and all its containers.
-func (c *Client) RemoveService(ctx context.Context, nameOrID string) error {
-	return c.client.RemoveService(ctx, nameOrID)
-}
-
-// StopService stops all containers of a service.
-func (c *Client) StopService(ctx context.Context, nameOrID string) error {
-	return c.client.StopService(ctx, nameOrID, container.StopOptions{})
-}
-
-// StartService starts all containers of a service.
-func (c *Client) StartService(ctx context.Context, nameOrID string) error {
-	return c.client.StartService(ctx, nameOrID)
-}
-
-// ScaleService scales a service to the specified number of replicas.
-func (c *Client) ScaleService(ctx context.Context, nameOrID string, replicas uint) error {
-	if replicas == 0 {
-		return fmt.Errorf("scaling to zero replicas is not supported")
-	}
-
-	svc, err := c.client.InspectService(ctx, nameOrID)
-	if err != nil {
-		return fmt.Errorf("inspect service: %w", err)
-	}
-
-	if svc.Mode != api.ServiceModeReplicated {
-		return fmt.Errorf("scaling only supported for replicated services, got %s", svc.Mode)
-	}
-
-	if len(svc.Containers) == 0 {
-		return fmt.Errorf("service has no containers")
-	}
-
-	spec := svc.Containers[0].Container.ServiceSpec
-	spec.Replicas = replicas
-
-	deployment := c.client.NewDeployment(spec, nil)
-	_, err = deployment.Run(ctx)
-	return err
-}
-
 // ListMachines returns all machines in the cluster.
 func (c *Client) ListMachines(ctx context.Context) (api.MachineMembersList, error) {
 	return c.client.ListMachines(ctx, nil)
 }
 
-// InspectMachine returns details about a specific machine.
-func (c *Client) InspectMachine(ctx context.Context, nameOrID string) (any, error) {
-	return c.client.InspectMachine(ctx, nameOrID)
+// Deploy deploys multiple services to the cluster and returns the updated service list.
+func (c *Client) Deploy(ctx context.Context, req *models.DeployRequest) (*models.ListServicesResponse, error) {
+	for _, svc := range req.Services {
+		spec := c.toServiceSpec(svc)
+		_, err := c.client.RunService(ctx, spec)
+		if err != nil {
+			return nil, fmt.Errorf("deploy service %s: %w", svc.Name, err)
+		}
+	}
+
+	return c.ListServices(ctx)
+}
+
+// toServiceSpec converts a ServiceConfig to an api.ServiceSpec.
+func (c *Client) toServiceSpec(svc models.ServiceConfig) api.ServiceSpec {
+	replicas := uint(svc.Replicas)
+	if replicas == 0 {
+		replicas = 1
+	}
+
+	spec := api.ServiceSpec{
+		Name:     svc.Name,
+		Replicas: replicas,
+		Mode:     api.ServiceModeReplicated,
+		Container: api.ContainerSpec{
+			Image: svc.Image,
+			Env:   svc.Env,
+		},
+	}
+
+	for _, port := range svc.Ports {
+		spec.Ports = append(spec.Ports, api.PortSpec{
+			ContainerPort: uint16(port.ContainerPort),
+			Protocol:      port.Protocol,
+			Mode:          api.PortModeIngress,
+			Hostname:      port.Hostname,
+			PublishedPort: uint16(port.PublishedPort),
+		})
+	}
+
+	return spec
 }
 
 // AddMachine registers a machine in the cluster.
@@ -158,4 +154,55 @@ func (c *Client) AddMachine(ctx context.Context, req *models.AddMachineRequest) 
 	}
 
 	return &resp, nil
+}
+
+// ListServices returns all services in the cluster.
+func (c *Client) ListServices(ctx context.Context) (*models.ListServicesResponse, error) {
+	services, err := c.client.ListServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list services: %w", err)
+	}
+
+	result := &models.ListServicesResponse{
+		Services: make([]models.ServiceInfo, 0, len(services)),
+	}
+
+	for _, svc := range services {
+		info := models.ServiceInfo{
+			ID:         svc.ID,
+			Name:       svc.Name,
+			Mode:       svc.Mode,
+			Containers: make([]models.Container, 0, len(svc.Containers)),
+		}
+
+		for _, mc := range svc.Containers {
+			state := ""
+			if mc.Container.State != nil {
+				state = string(mc.Container.State.Status)
+			}
+			info.Containers = append(info.Containers, models.Container{
+				ID:        mc.Container.ID,
+				MachineID: mc.MachineID,
+				State:     state,
+				Image:     mc.Container.Image,
+			})
+
+			// Extract ports from first container's service spec
+			if len(info.Ports) == 0 {
+				ports, _ := mc.Container.ServicePorts()
+				for _, p := range ports {
+					info.Ports = append(info.Ports, models.PortConfig{
+						ContainerPort: int(p.ContainerPort),
+						Protocol:      p.Protocol,
+						Hostname:      p.Hostname,
+						PublishedPort: int(p.PublishedPort),
+					})
+				}
+			}
+		}
+
+		result.Services = append(result.Services, info)
+	}
+
+	return result, nil
 }

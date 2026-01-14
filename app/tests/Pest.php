@@ -12,12 +12,16 @@
 */
 
 pest()->extend(Tests\TestCase::class)
- // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
+
+pest()->extend(\Tests\E2eTestCase::class)
+    ->in('E2e');
 
 /*
 |--------------------------------------------------------------------------
 | Expectations
+
 |--------------------------------------------------------------------------
 |
 | When you're writing tests, you often need to check that values meet certain conditions. The

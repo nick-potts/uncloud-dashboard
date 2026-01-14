@@ -17,6 +17,9 @@
         "laravel/sanctum": "^4.0",
         "laravel/telescope": "^5.15",
         "laravel/tinker": "^2.10.1",
+        "saloonphp/laravel-plugin": "^3.8",
+        "saloonphp/saloon": "^3.14",
+        "spatie/laravel-data": "^4.19",
         "spatie/ssh": "^1.13"
     },
     "require-dev": {
@@ -55,6 +58,10 @@
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
         ],
+        "cluster:up": "bin/dev-cluster up",
+        "cluster:down": "bin/dev-cluster down",
+        "cluster:seed": "bin/dev-cluster seed",
+        "cluster:status": "bin/dev-cluster status",
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Contracts\Cluster;
+use App\Services\UncloudCluster;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,6 +14,14 @@ class Workspace extends Model
     use HasFactory;
 
     protected $hidden = ['api_key'];
+
+    public function cluster(): Cluster
+    {
+        return new UncloudCluster(
+            baseUrl: $this->api_url,
+            apiKey: $this->api_key,
+        );
+    }
 
     public function users(): BelongsToMany
     {
@@ -36,5 +46,20 @@ class Workspace extends Model
     public function sshKeys(): HasMany
     {
         return $this->hasMany(SshKey::class);
+    }
+
+    public function gitProviders(): HasMany
+    {
+        return $this->hasMany(GitProvider::class);
+    }
+
+    public function gitSources(): HasMany
+    {
+        return $this->hasMany(GitSource::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(Image::class);
     }
 }

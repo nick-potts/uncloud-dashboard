@@ -2,13 +2,14 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
-	"reflect"
-	"strings"
 	"syscall"
 	"time"
 
@@ -23,67 +24,44 @@ import (
 )
 
 func main() {
+	openAPIFlag := flag.Bool("openapi", false, "Output OpenAPI spec to stdout and exit")
+	flag.Parse()
+
+	// Load config early so we can set up middleware before routes
 	cfg, err := config.Load()
-	if err != nil {
+	if err != nil && !*openAPIFlag {
 		log.Fatalf("failed to load config: %v", err)
 	}
 
-	if cfg.APIKey == "" {
-		log.Fatal("UNCLOUD_API_KEY environment variable is required")
-	}
-
-	client, err := uncloudclient.New(cfg.SocketPath)
-
-	if err != nil {
-		log.Fatalf("Failed to create uncloud client: %v", err)
-	}
-	defer func() {
-		if err := client.Close(); err != nil {
-			log.Printf("Error closing uncloud client: %v", err)
-		}
-	}()
-
 	router := chi.NewRouter()
-	router.Use(middleware.RequestID)
-	router.Use(middleware.Recoverer)
-	router.Use(middleware.Logger)
 
-	// Allow chi-level auth middleware for non-Huma callers (keeps parity) and as a safety net.
-	router.Use(httpapi.APIKeyMiddleware(cfg.APIKey))
+	// Middleware must be defined before any routes (including huma's internal routes)
+	if !*openAPIFlag {
+		if cfg.APIKey == "" {
+			log.Fatal("UNCLOUD_API_KEY environment variable is required")
+		}
+		router.Use(middleware.RequestID)
+		router.Use(middleware.Recoverer)
+		router.Use(middleware.Logger)
+		router.Use(httpapi.APIKeyMiddleware(cfg.APIKey))
+	}
 
-	config := huma.DefaultConfig("Uncloud API", "1.0.0")
-	config.Components.Schemas = huma.NewMapRegistry("#/components/schemas/", func(t reflect.Type, hint string) string {
-		name := huma.DefaultSchemaNamer(t, hint)
-		base := t
-		for base.Kind() == reflect.Pointer || base.Kind() == reflect.Slice || base.Kind() == reflect.Array {
-			base = base.Elem()
-		}
-		if base.Name() == "" || base.PkgPath() == "" {
-			return name
-		}
-		parts := strings.Split(base.PkgPath(), "/")
-		pkg := parts[len(parts)-1]
-		pkgPrefix := strings.Title(pkg)
-		listPrefix := "List" + base.Name()
-		if strings.HasPrefix(name, listPrefix) {
-			return "List" + pkgPrefix + base.Name()
-		}
-		return pkgPrefix + name
-	})
-	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+	humaConfig := huma.DefaultConfig("Uncloud API", "1.0.0")
+	humaConfig.Components.Schemas = huma.NewMapRegistry("#/components/schemas/", httpapi.SchemaNamer)
+	humaConfig.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"bearerAuth": {
 			Type:         "http",
 			Scheme:       "bearer",
 			BearerFormat: "API Key",
 		},
 	}
-	config.Components.Responses = map[string]*huma.Response{
+	humaConfig.Components.Responses = map[string]*huma.Response{
 		"Unauthorized": {
 			Description: "Unauthorized",
 		},
 	}
-	config.Security = []map[string][]string{{"bearerAuth": {}}}
-	config.OnAddOperation = append(config.OnAddOperation, func(_ *huma.OpenAPI, op *huma.Operation) {
+	humaConfig.Security = []map[string][]string{{"bearerAuth": {}}}
+	humaConfig.OnAddOperation = append(humaConfig.OnAddOperation, func(_ *huma.OpenAPI, op *huma.Operation) {
 		if op.Path == "/health" {
 			op.Security = []map[string][]string{}
 			return
@@ -96,7 +74,37 @@ func main() {
 		}
 	})
 
-	api := humachi.New(router, config)
+	api := humachi.New(router, humaConfig)
+
+	// For OpenAPI output, register routes with nil client and output spec
+	if *openAPIFlag {
+		httpapi.RegisterRoutes(api, nil)
+		spec, err := json.MarshalIndent(api.OpenAPI(), "", "  ")
+		if err != nil {
+			log.Fatalf("Failed to marshal OpenAPI spec: %v", err)
+		}
+		fmt.Println(string(spec))
+		return
+	}
+
+	// Server mode - connect via TCP if configured, otherwise Unix socket
+	var client *uncloudclient.Client
+	if cfg.TCPAddress != "" {
+		log.Printf("Connecting to uncloud via TCP: %s", cfg.TCPAddress)
+		client, err = uncloudclient.NewTCP(cfg.TCPAddress)
+	} else {
+		log.Printf("Connecting to uncloud via socket: %s", cfg.SocketPath)
+		client, err = uncloudclient.New(cfg.SocketPath)
+	}
+	if err != nil {
+		log.Fatalf("Failed to create uncloud client: %v", err)
+	}
+	defer func() {
+		if err := client.Close(); err != nil {
+			log.Printf("Error closing uncloud client: %v", err)
+		}
+	}()
+
 	httpapi.RegisterRoutes(api, client)
 
 	srv := &http.Server{

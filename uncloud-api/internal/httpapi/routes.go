@@ -8,6 +8,7 @@ import (
 
 // RegisterRoutes wires all Huma routes.
 func RegisterRoutes(api huma.API, client uc.UncloudClient) {
-	registerServiceRoutes(api, client)
 	registerMachineRoutes(api, client)
+	registerServiceRoutes(api, client)
+	registerDeployRoutes(api, client)
 }

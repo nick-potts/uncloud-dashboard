@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"errors"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -15,14 +14,6 @@ import (
 
 type listMachinesOutput struct {
 	Body unapi.MachineMembersList `body:"application/json"`
-}
-
-type inspectMachineInput struct {
-	ID string `path:"id"`
-}
-
-type inspectMachineOutput struct {
-	Body any `body:"application/json"`
 }
 
 type addMachineInput struct {
@@ -55,34 +46,12 @@ func registerMachineRoutes(hapi huma.API, client uc.UncloudClient) {
 	})
 
 	huma.Register(hapi, huma.Operation{
-		OperationID:   "inspect-machine",
-		Method:        http.MethodGet,
-		Path:          "/machines/{id}",
-		Summary:       "Inspect machine",
-		Tags:          []string{"machines"},
-		DefaultStatus: http.StatusOK,
-	}, func(ctx context.Context, input *inspectMachineInput) (*inspectMachineOutput, error) {
-		machine, err := client.InspectMachine(ctx, input.ID)
-		if err != nil {
-			if errors.Is(err, unapi.ErrNotFound) {
-				return nil, huma.Error404NotFound("machine not found")
-			}
-			if st, ok := status.FromError(err); ok {
-				return nil, huma.NewError(http.StatusInternalServerError, st.Message())
-			}
-			return nil, huma.Error500InternalServerError("failed to inspect machine", err)
-		}
-
-		return &inspectMachineOutput{Body: machine}, nil
-	})
-
-	huma.Register(hapi, huma.Operation{
 		OperationID:   "add-machine",
 		Method:        http.MethodPost,
-		Path:          "/machines/add",
+		Path:          "/machines",
 		Summary:       "Add machine",
 		Tags:          []string{"machines"},
-		DefaultStatus: http.StatusOK,
+		DefaultStatus: http.StatusCreated,
 	}, func(ctx context.Context, input *addMachineInput) (*addMachineOutput, error) {
 		resp, err := client.AddMachine(ctx, &input.Body)
 		if err != nil {

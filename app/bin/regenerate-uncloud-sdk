@@ -1,0 +1,27 @@
+#!/bin/bash
+set -e
+
+SDK_DIR="app/Sdk/Uncloud"
+UNCLOUD_API_DIR="${UNCLOUD_API_DIR:-../uncloud-api}"
+
+echo "Generating OpenAPI spec from $UNCLOUD_API_DIR..."
+(cd "$UNCLOUD_API_DIR" && go run . --openapi) > /tmp/uncloud-openapi.json
+
+echo "Generating SDK..."
+~/.composer/vendor/bin/sdkgenerator generate:sdk /tmp/uncloud-openapi.json \
+    --type=openapi \
+    --name=Uncloud \
+    --namespace="App\\Sdk\\Uncloud" \
+    --output="$SDK_DIR" \
+    --force
+
+echo "Patching connector to accept baseUrl..."
+sed -i '' 's/public function __construct(/public function __construct(\
+		protected string $baseUrl,/' "$SDK_DIR/Uncloud.php"
+
+sed -i '' 's/return "\/";/return $this->baseUrl;/' "$SDK_DIR/Uncloud.php"
+
+echo "Running pint..."
+vendor/bin/pint "$SDK_DIR"
+
+echo "Done! SDK regenerated at $SDK_DIR"

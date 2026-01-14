@@ -26,22 +26,7 @@ class ServerExecutor
      */
     public function run(array $commands): Process
     {
-        if (! $this->server) {
-            throw new \RuntimeException('No server set. Call on() first.');
-        }
-
-        $this->keyPath = $this->writeKeyToTempFile($this->server->sshKey->private_key);
-
-        try {
-            $ssh = Ssh::create($this->server->ssh_user, $this->server->host)
-                ->usePrivateKey($this->keyPath)
-                ->usePort($this->server->port)
-                ->disableStrictHostKeyChecking();
-
-            return $ssh->execute($commands);
-        } finally {
-            $this->cleanup();
-        }
+        return $this->withSsh(fn (Ssh $ssh) => $ssh->execute($commands));
     }
 
     /**
@@ -49,9 +34,7 @@ class ServerExecutor
      */
     public function commandExists(string $command): bool
     {
-        $process = $this->run(["which {$command}"]);
-
-        return $process->isSuccessful();
+        return $this->run(["which {$command}"])->isSuccessful();
     }
 
     /**
@@ -59,15 +42,26 @@ class ServerExecutor
      */
     public function fileExists(string $path): bool
     {
-        $process = $this->run(["test -f {$path}"]);
-
-        return $process->isSuccessful();
+        return $this->run(["test -f {$path}"])->isSuccessful();
     }
 
     /**
      * Upload a file to the server.
      */
     public function upload(string $localPath, string $remotePath): void
+    {
+        $this->withSsh(fn (Ssh $ssh) => $ssh->upload($localPath, $remotePath));
+    }
+
+    /**
+     * Execute a callback with a configured SSH connection.
+     *
+     * @template T
+     *
+     * @param  callable(Ssh): T  $callback
+     * @return T
+     */
+    private function withSsh(callable $callback): mixed
     {
         if (! $this->server) {
             throw new \RuntimeException('No server set. Call on() first.');
@@ -81,7 +75,7 @@ class ServerExecutor
                 ->usePort($this->server->port)
                 ->disableStrictHostKeyChecking();
 
-            $ssh->upload($localPath, $remotePath);
+            return $callback($ssh);
         } finally {
             $this->cleanup();
         }

@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	grpcstatus "google.golang.org/grpc/status"
 
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/models"
 )
@@ -48,69 +48,6 @@ func TestListMachines(t *testing.T) {
 			router := setupTestAPI(t, mockClient)
 
 			req := httptest.NewRequest(http.MethodGet, "/machines", nil)
-			rec := httptest.NewRecorder()
-
-			router.ServeHTTP(rec, req)
-
-			assert.Equal(t, tt.wantStatus, rec.Code)
-			mockClient.AssertExpectations(t)
-		})
-	}
-}
-
-func TestInspectMachine(t *testing.T) {
-	tests := []struct {
-		name       string
-		machineID  string
-		mockSetup  func(*MockUncloudClient)
-		wantStatus int
-	}{
-		{
-			name:      "returns machine details",
-			machineID: "machine-1",
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("InspectMachine", mock.Anything, "machine-1").
-					Return(map[string]any{"id": "machine-1", "name": "node-1"}, nil)
-			},
-			wantStatus: http.StatusOK,
-		},
-		{
-			name:      "returns 404 for not found",
-			machineID: "nonexistent",
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("InspectMachine", mock.Anything, "nonexistent").
-					Return(nil, api.ErrNotFound)
-			},
-			wantStatus: http.StatusNotFound,
-		},
-		{
-			name:      "returns 500 on internal error",
-			machineID: "machine-error",
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("InspectMachine", mock.Anything, "machine-error").
-					Return(nil, errors.New("internal error"))
-			},
-			wantStatus: http.StatusInternalServerError,
-		},
-		{
-			name:      "returns 500 on gRPC status error",
-			machineID: "machine-grpc",
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("InspectMachine", mock.Anything, "machine-grpc").
-					Return(nil, status.Error(codes.Internal, "grpc error"))
-			},
-			wantStatus: http.StatusInternalServerError,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mockClient := new(MockUncloudClient)
-			tt.mockSetup(mockClient)
-
-			router := setupTestAPI(t, mockClient)
-
-			req := httptest.NewRequest(http.MethodGet, "/machines/"+tt.machineID, nil)
 			rec := httptest.NewRecorder()
 
 			router.ServeHTTP(rec, req)
@@ -195,7 +132,7 @@ func TestAddMachine(t *testing.T) {
 						Machine: &models.MachineInfo{ID: "m-123", Name: "new-node"},
 					}, nil)
 			},
-			wantStatus: http.StatusOK,
+			wantStatus: http.StatusCreated,
 		},
 		{
 			name: "returns 500 on add failure",
@@ -211,7 +148,7 @@ func TestAddMachine(t *testing.T) {
 			body: `{"name":"grpc-node"}`,
 			mockSetup: func(m *MockUncloudClient) {
 				m.On("AddMachine", mock.Anything, mock.AnythingOfType("*models.AddMachineRequest")).
-					Return(nil, status.Error(codes.Internal, "grpc error"))
+					Return(nil, grpcstatus.Error(codes.Internal, "grpc error"))
 			},
 			wantStatus: http.StatusInternalServerError,
 		},
@@ -224,7 +161,7 @@ func TestAddMachine(t *testing.T) {
 
 			router := setupTestAPI(t, mockClient)
 
-			req := httptest.NewRequest(http.MethodPost, "/machines/add", bytes.NewBufferString(tt.body))
+			req := httptest.NewRequest(http.MethodPost, "/machines", bytes.NewBufferString(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()
 
