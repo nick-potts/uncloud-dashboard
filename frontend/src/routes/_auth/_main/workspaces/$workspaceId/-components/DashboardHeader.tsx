@@ -8,15 +8,15 @@ import { Link } from '@tanstack/react-router'
 
 type ActiveTab = 'projects' | 'servers'
 
-const tabConfig: Record<ActiveTab, { newLabel: string; newTo?: string }> = {
+const tabConfig = {
   projects: { newLabel: 'New Project', newTo: '/new' },
   servers: { newLabel: 'New Server', newTo: '/workspaces/$workspaceId/servers/new' },
-}
+} as const
 
-const tabs: { value: ActiveTab; label: string; to: string }[] = [
+const tabs = [
   { value: 'projects', label: 'Projects', to: '/workspaces/$workspaceId' },
   { value: 'servers', label: 'Servers', to: '/workspaces/$workspaceId/servers' },
-]
+] as const
 
 interface DashboardHeaderProps {
   className?: string

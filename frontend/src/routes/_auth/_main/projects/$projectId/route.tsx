@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
 import z from 'zod';
 import { Card, CardContent } from '@/components/ui/card';
+import {setSelectedWorkspace} from "@/data/workspace-cookie.ts";
 
 // Custom node component without handles
 function ServiceNode({ data }: NodeProps) {
@@ -99,6 +100,9 @@ export const Route = createFileRoute('/_auth/_main/projects/$projectId')({
           project: Number(params.projectId)
         }
     }))
+
+      // keep selected workspace in sync
+      await setSelectedWorkspace(data.workspace_id, queryClient, '$projectId/route:loader')
 
     if (data.environments.length === 0) {
       throw new Error('No environments found')
@@ -227,6 +231,8 @@ function RouteComponent() {
         project: Number(projectId)
     }}))
 
+    const flowId = 'flow-root';
+
   return (<>
         <Header leftContent={
             <>
@@ -234,7 +240,7 @@ function RouteComponent() {
             </>
         } />
 
-        <div id="flow-root" className="relative">
+        <div id={flowId} className="relative">
           <ReactFlowProvider>
             <FlowContent />
             <Outlet />

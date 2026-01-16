@@ -16,10 +16,10 @@ class ProjectCreateAction
     {
         $workspace = $workspace ?? ($this->createWorkspaceAction)();
 
-        $project = Project::query()
+        $project = $workspace
+            ->projects()
             ->create([
-                'name' => $name ?: ($this->generateRandomNameAction)(),
-                'workspace_id' => $workspace->id,
+                'name' => $name ?: ($this->generateRandomNameAction)()
             ]);
 
         $project->environments()->create([

@@ -1,10 +1,12 @@
 import { workspacesIndexOptions } from '@/api/@tanstack/react-query.gen'
-import { getLastSelectedWorkspace, setLastSelectedWorkspace } from '@/data/workspace-cookie'
+import { selectedWorkspaceQueryOptions, setSelectedWorkspace } from '@/data/workspace-cookie'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_auth/')({
+    preload: false,
   loader: async ({context: { queryClient}}) => {
-    const workspaces = await queryClient.ensureQueryData(workspacesIndexOptions())
+        console.log('loading')
+    const workspaces = await queryClient.fetchQuery(workspacesIndexOptions())
 
     if (!workspaces) {
         throw new Error('No workspaces found')
@@ -12,26 +14,27 @@ export const Route = createFileRoute('/_auth/')({
 
 
     if (workspaces.length === 0) {
+        await setSelectedWorkspace(undefined, queryClient, '_auth/index:no-workspaces')
         throw redirect({
-            to: '/new'
+            to: '/new',
         })
     }
 
-    // Try to get the last selected workspace from cookie
-    const lastSelectedWorkspaceId = await getLastSelectedWorkspace()
+    // Try to get the last selected workspace from cookie (cached)
+    const lastSelectedWorkspaceId = await queryClient.ensureQueryData(selectedWorkspaceQueryOptions())
 
-    // Check if the last selected workspace still exists
+      console.log('got last selected', lastSelectedWorkspaceId, 'available:', workspaces.map(w => w.id))
+
+    // Check if the last selected workspace still exists (compare as strings since cookie stores string)
     const selectedWorkspace = lastSelectedWorkspaceId
-      ? workspaces.find(w => w.id === lastSelectedWorkspaceId)
+      ? workspaces.find(w => String(w.id) === String(lastSelectedWorkspaceId))
       : null
+
+    console.log('selectedWorkspace found?', selectedWorkspace?.id, 'fallback to:', workspaces[0]?.id)
 
     // Use last selected workspace if it exists, otherwise use first workspace
     const workspaceToUse = selectedWorkspace || workspaces[0]
 
-    // Update cookie if we're using a different workspace
-    if (!selectedWorkspace) {
-      await setLastSelectedWorkspace({ data: workspaceToUse.id })
-    }
 
     throw redirect({
         to: '/workspaces/$workspaceId',

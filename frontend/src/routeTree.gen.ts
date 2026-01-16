@@ -210,10 +210,10 @@ const AuthMainProjectsProjectIdServicesServiceIdDeploymentsIndexRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof AuthIndexRoute
   '/example': typeof ExampleRoute
   '/mcp': typeof McpRoute
   '/new': typeof AuthNewRouteRouteWithChildren
-  '/': typeof AuthIndexRoute
   '/test': typeof AuthCanvasTestRoute
   '/new/database': typeof AuthNewDatabaseRoute
   '/new/git': typeof AuthNewGitRoute
@@ -236,7 +236,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/services/$serviceId/variables': typeof AuthMainProjectsProjectIdServicesServiceIdVariablesRoute
   '/workspaces/$workspaceId/servers/new': typeof AuthMainWorkspacesWorkspaceIdMainServersNewRoute
   '/projects/$projectId/services/$serviceId/': typeof AuthMainProjectsProjectIdServicesServiceIdIndexRoute
-  '/workspaces/$workspaceId/servers': typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
+  '/workspaces/$workspaceId/servers/': typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
   '/projects/$projectId/services/$serviceId/deployments/': typeof AuthMainProjectsProjectIdServicesServiceIdDeploymentsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -299,10 +299,10 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/example'
     | '/mcp'
     | '/new'
-    | '/'
     | '/test'
     | '/new/database'
     | '/new/git'
@@ -325,7 +325,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/services/$serviceId/variables'
     | '/workspaces/$workspaceId/servers/new'
     | '/projects/$projectId/services/$serviceId/'
-    | '/workspaces/$workspaceId/servers'
+    | '/workspaces/$workspaceId/servers/'
     | '/projects/$projectId/services/$serviceId/deployments/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -410,7 +410,7 @@ declare module '@tanstack/react-router' {
     '/_auth': {
       id: '/_auth'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -550,7 +550,7 @@ declare module '@tanstack/react-router' {
     '/_auth/_main/workspaces/$workspaceId/_main/servers/': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/servers/'
       path: '/servers'
-      fullPath: '/workspaces/$workspaceId/servers'
+      fullPath: '/workspaces/$workspaceId/servers/'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
     }

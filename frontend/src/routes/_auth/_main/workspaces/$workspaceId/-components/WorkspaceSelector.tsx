@@ -65,10 +65,10 @@ export default function WorkspaceSelector({
           ))}
         </MenuRadioGroup>
         <MenuSeparator />
-        <Link to='/new'>
+        <Link to='/new' search={{workspaceId: undefined, create: true}}>
         <MenuItem className="gap-2">
           <Plus className="h-4 w-4" />
-          Create workspace
+          Create workspace asdf
         </MenuItem>
         </Link>
       </MenuPopup>

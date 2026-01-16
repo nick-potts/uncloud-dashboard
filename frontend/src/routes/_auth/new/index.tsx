@@ -1,7 +1,11 @@
-import { projectsStoreMutation, workspacesProjectsIndexOptions } from '@/api/@tanstack/react-query.gen';
-import { CommandInput, CommandItem } from '@/components/ui/command';
+import {
+    projectsStoreMutation,
+    workspacesIndexOptions,
+    workspacesProjectsIndexOptions
+} from '@/api/@tanstack/react-query.gen.ts';
+import { CommandInput, CommandItem } from '@/components/ui/command.tsx';
 import { useMutation } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router'
+import {createFileRoute, useRouter} from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react';
 
 
@@ -12,20 +16,21 @@ export const Route = createFileRoute('/_auth/new/')({
 function RouteComponent() {
   const mutation = useMutation(projectsStoreMutation())
   const {queryClient} = Route.useRouteContext();
-  const workspaceId = Route.useSearch().workspaceId;
-  console.log(workspaceId)
+  const {workspaceId} = Route.useSearch();
   const nav = Route.useNavigate();
+  const router = useRouter();
 
   async function createProject() {
-    console.log(workspaceId)
     const res = await mutation.mutateAsync({
       body: {
-        workspace_id: workspaceId 
+        workspace_id: workspaceId?.toString()
       }
     })
     await queryClient.invalidateQueries(workspacesProjectsIndexOptions({
       path: { workspace: Number(workspaceId) }
     }))
+      await queryClient.invalidateQueries(workspacesIndexOptions())
+      await router.invalidate();
     await nav({
       to: '/projects/$projectId',
       params: { projectId: res.id.toString() }
@@ -35,25 +40,25 @@ function RouteComponent() {
   return (
     <>
       <CommandInput placeholder="What would you like to deploy today?" />
-      <Route.Link to="/new/git" search={(prev) => prev}>
+      <Route.Link to="./git">
         <CommandItem>
           GitHub Repository
           <ArrowRight />
         </CommandItem>
       </Route.Link>
-      <Route.Link to="/new/database" search={(prev) => prev}>
+      <Route.Link to="./database">
         <CommandItem>
           Database
           <ArrowRight />
         </CommandItem>
       </Route.Link>
-      <Route.Link to="/new/template" search={(prev) => prev}>
+      <Route.Link to="./template" >
         <CommandItem>
           Template
           <ArrowRight />
         </CommandItem>
       </Route.Link>
-      <Route.Link to="/new/image" search={(prev) => prev}>
+      <Route.Link to="./image" >
         <CommandItem>
           Docker Image
           <ArrowRight />
