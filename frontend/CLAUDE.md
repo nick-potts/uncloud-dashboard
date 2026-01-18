@@ -1,4 +1,3 @@
 - never use custom color colours, always use colors from the src/styles.css
 - prefer tailwind size-x over w-x h-x
-- when using tanstack db, refer to docs/tanstack-db-guide.md on how to use
 - when data loading, prefer preloading in the loader, and using suspense in the component.

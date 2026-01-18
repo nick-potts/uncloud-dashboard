@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\LiveProjectListController;
+use App\Http\Controllers\LiveServiceListController;
+use App\Http\Controllers\LiveWorkspaceListController;
 use App\Http\Controllers\ProjectCreateController;
 use App\Http\Controllers\ProjectGetController;
 use App\Http\Controllers\ServerCreateController;
@@ -55,5 +58,12 @@ Route::prefix('/api/v1')
         Route::prefix('/servers')->name('servers.')->group(function () {
             Route::get('/{server}/provisioning', ServerProvisioningController::class)->name('provisioning.show');
             Route::post('/{server}/provision', ServerProvisionController::class)->name('provision');
+        });
+
+        // Live (global collections)
+        Route::prefix('/live')->name('live.')->group(function () {
+            Route::get('/workspaces', LiveWorkspaceListController::class)->name('workspaces');
+            Route::get('/projects', LiveProjectListController::class)->name('projects');
+            Route::get('/services', LiveServiceListController::class)->name('services');
         });
     });

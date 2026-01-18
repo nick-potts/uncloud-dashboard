@@ -1,8 +1,7 @@
-import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
-import type { ReactNode } from "react";
+import {createFormHook, createFormHookContexts} from "@tanstack/react-form";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import type { InputProps } from "@/components/ui/input";
 import {
 	InputGroup,
 	InputGroupAddon,
@@ -10,20 +9,22 @@ import {
 } from "@/components/ui/input-group";
 import {
 	Select,
+	SelectContent,
 	SelectItem,
-	SelectPopup,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { Textarea, type TextareaProps } from "@/components/ui/textarea";
+import { Textarea } from "@/components/ui/textarea";
 
 type LaravelValidationError = {
 	message: string;
 	errors: Record<string, string[]>;
 };
 
-export function isLaravelValidationError(error: unknown): error is LaravelValidationError {
+export function isLaravelValidationError(
+	error: unknown,
+): error is LaravelValidationError {
 	return (
 		typeof error === "object" &&
 		error !== null &&
@@ -32,7 +33,7 @@ export function isLaravelValidationError(error: unknown): error is LaravelValida
 	);
 }
 
-export function setFormErrors(form: any, error: unknown): boolean {
+export function setFormErrors(form: { setErrorMap: (errorMap: { onDynamic: { fields: Record<string, string> } }) => void }, error: unknown): boolean {
 	if (!isLaravelValidationError(error)) return false;
 
 	const fields: Record<string, string> = {};
@@ -53,7 +54,10 @@ export const { fieldContext, useFieldContext, formContext, useFormContext } =
 function TextField({
 	label,
 	...props
-}: { label: string } & Omit<InputProps, "value" | "onChange" | "onBlur">) {
+}: { label: string } & Omit<
+	ComponentProps<"input">,
+	"value" | "onChange" | "onBlur"
+>) {
 	const field = useFieldContext<string>();
 	const errors = field.state.meta.errors.join(", ");
 	const isValidating = field.state.meta.isValidating;
@@ -73,7 +77,7 @@ function TextField({
 					</InputGroupAddon>
 				)}
 			</InputGroup>
-			{errors && <FieldError match>{errors}</FieldError>}
+			{errors && <FieldError>{errors}</FieldError>}
 		</Field>
 	);
 }
@@ -81,7 +85,10 @@ function TextField({
 function TextareaField({
 	label,
 	...props
-}: { label: string } & Omit<TextareaProps, "value" | "onChange" | "onBlur">) {
+}: { label: string } & Omit<
+	ComponentProps<"textarea">,
+	"value" | "onChange" | "onBlur"
+>) {
 	const field = useFieldContext<string>();
 	const errors = field.state.meta.errors.join(", ");
 	return (
@@ -93,7 +100,7 @@ function TextareaField({
 				onBlur={field.handleBlur}
 				{...props}
 			/>
-			{errors && <FieldError match>{errors}</FieldError>}
+			{errors && <FieldError>{errors}</FieldError>}
 		</Field>
 	);
 }
@@ -102,7 +109,7 @@ function NumberField({
 	label,
 	...props
 }: { label: string } & Omit<
-	InputProps,
+	ComponentProps<"input">,
 	"value" | "onChange" | "onBlur" | "type"
 >) {
 	const field = useFieldContext<number>();
@@ -125,7 +132,7 @@ function NumberField({
 					</InputGroupAddon>
 				)}
 			</InputGroup>
-			{errors && <FieldError match>{errors}</FieldError>}
+			{errors && <FieldError>{errors}</FieldError>}
 		</Field>
 	);
 }
@@ -156,15 +163,15 @@ function SelectField<T extends string>({
 				<SelectTrigger onBlur={field.handleBlur}>
 					<SelectValue />
 				</SelectTrigger>
-				<SelectPopup>
+				<SelectContent>
 					{items.map((item) => (
 						<SelectItem key={item.value} value={item.value}>
 							{item.label}
 						</SelectItem>
 					))}
-				</SelectPopup>
+				</SelectContent>
 			</Select>
-			{errors && <FieldError match>{errors}</FieldError>}
+			{errors && <FieldError>{errors}</FieldError>}
 		</Field>
 	);
 }
@@ -172,13 +179,25 @@ function SelectField<T extends string>({
 function SubmitButton({ children }: { children: ReactNode }) {
 	const form = useFormContext();
 	return (
-		<form.Subscribe selector={(state) => {return {
-				submitting: state.isSubmitting,
-				validating: state.isValidating
-		}}}>
-			{({submitting, validating}) => (
-				<Button type="submit" disabled={validating || submitting} className="w-full">
-					{submitting ? "Submitting..."  : validating ? "Validating..." : children}
+		<form.Subscribe
+			selector={(state) => {
+				return {
+					submitting: state.isSubmitting,
+					validating: state.isValidating,
+				};
+			}}
+		>
+			{({ submitting, validating }) => (
+				<Button
+					type="submit"
+					disabled={validating || submitting}
+					className="w-full"
+				>
+					{submitting
+						? "Submitting..."
+						: validating
+							? "Validating..."
+							: children}
 				</Button>
 			)}
 		</form.Subscribe>

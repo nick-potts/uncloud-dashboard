@@ -15,6 +15,8 @@ return new class extends Migration
             $table->foreignId('environment_id');
             $table->string('name');
             $table->timestamps();
+
+            $table->unique(['environment_id', 'name']);
         });
     }
 

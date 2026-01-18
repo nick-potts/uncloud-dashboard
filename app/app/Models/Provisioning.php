@@ -6,6 +6,7 @@ use App\Enums\ProvisioningStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Provisioning extends Model
 {
@@ -23,5 +24,10 @@ class Provisioning extends Model
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class);
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ProvisioningLog::class);
     }
 }

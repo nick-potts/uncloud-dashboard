@@ -19,6 +19,7 @@ readonly class ServiceCreateAction
                 'workspace_id' => $environment->workspace_id,
                 'project_id' => $environment->project_id,
                 'environment_id' => $environment->id,
-            ]);
+            ])
+            ->refresh();
     }
 }

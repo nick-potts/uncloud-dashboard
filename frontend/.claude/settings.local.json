@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:tanstack.com)",
-      "mcp__context7__get-library-docs"
+      "mcp__context7__get-library-docs",
+      "mcp__tanstack__doc",
+      "mcp__tanstack__search_docs",
+      "mcp__plugin_context7_context7__resolve-library-id"
     ],
     "deny": [],
     "ask": []

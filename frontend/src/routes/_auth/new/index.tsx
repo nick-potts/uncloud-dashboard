@@ -1,70 +1,67 @@
-import {
-    projectsStoreMutation,
-    workspacesIndexOptions,
-    workspacesProjectsIndexOptions
-} from '@/api/@tanstack/react-query.gen.ts';
-import { CommandInput, CommandItem } from '@/components/ui/command.tsx';
-import { useMutation } from '@tanstack/react-query';
-import {createFileRoute, useRouter} from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react';
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { useTransition } from "react";
+import { CommandInput, CommandItem } from "@/components/ui/command.tsx";
 
-
-export const Route = createFileRoute('/_auth/new/')({
-  component: RouteComponent,
-})
+export const Route = createFileRoute("/_auth/new/")({
+	component: RouteComponent,
+});
 
 function RouteComponent() {
-  const mutation = useMutation(projectsStoreMutation())
-  const {queryClient} = Route.useRouteContext();
-  const {workspaceId} = Route.useSearch();
-  const nav = Route.useNavigate();
-  const router = useRouter();
+	const { db } = Route.useRouteContext();
+	const { workspaceId } = Route.useSearch();
+	const nav = Route.useNavigate();
+	const router = useRouter();
+	const [isPending, startTransition] = useTransition();
 
-  async function createProject() {
-    const res = await mutation.mutateAsync({
-      body: {
-        workspace_id: workspaceId?.toString()
-      }
-    })
-    await queryClient.invalidateQueries(workspacesProjectsIndexOptions({
-      path: { workspace: Number(workspaceId) }
-    }))
-      await queryClient.invalidateQueries(workspacesIndexOptions())
-      await router.invalidate();
-    await nav({
-      to: '/projects/$projectId',
-      params: { projectId: res.id.toString() }
-    })
-  }
+	const createProject = () => {
+		startTransition(async () => {
+			const project = await db.actions.createProject({
+				workspaceId: workspaceId?.toString(),
+			});
+			await router.invalidate();
 
-  return (
-    <>
-      <CommandInput placeholder="What would you like to deploy today?" />
-      <Route.Link to="./git">
-        <CommandItem>
-          GitHub Repository
-          <ArrowRight />
-        </CommandItem>
-      </Route.Link>
-      <Route.Link to="./database">
-        <CommandItem>
-          Database
-          <ArrowRight />
-        </CommandItem>
-      </Route.Link>
-      <Route.Link to="./template" >
-        <CommandItem>
-          Template
-          <ArrowRight />
-        </CommandItem>
-      </Route.Link>
-      <Route.Link to="./image" >
-        <CommandItem>
-          Docker Image
-          <ArrowRight />
-        </CommandItem>
-      </Route.Link>
-      <CommandItem onSelect={createProject} disabled={mutation.isPending}>Empty Project</CommandItem>
-    </>
-  );
+			await nav({
+				to: "/workspaces/$workspaceId/projects/$projectId/environments/$environmentId",
+				params: {
+					workspaceId: project.workspace.id.toString(),
+					projectId: project.id.toString(),
+					environmentId: project.default_environment.id.toString(),
+				},
+			});
+		});
+	};
+
+	return (
+		<>
+			<CommandInput placeholder="What would you like to deploy today?" />
+			<Route.Link to="./git">
+				<CommandItem>
+					GitHub Repository
+					<ArrowRight />
+				</CommandItem>
+			</Route.Link>
+			<Route.Link to="./database">
+				<CommandItem>
+					Database
+					<ArrowRight />
+				</CommandItem>
+			</Route.Link>
+			<Route.Link to="./template">
+				<CommandItem>
+					Template
+					<ArrowRight />
+				</CommandItem>
+			</Route.Link>
+			<Route.Link to="./image">
+				<CommandItem>
+					Docker Image
+					<ArrowRight />
+				</CommandItem>
+			</Route.Link>
+			<CommandItem onSelect={createProject} disabled={isPending}>
+				Empty Project
+			</CommandItem>
+		</>
+	);
 }

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('provisionings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('server_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
             $table->string('status');
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();

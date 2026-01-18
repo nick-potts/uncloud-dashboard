@@ -15,8 +15,12 @@ class Workspace extends Model
 
     protected $hidden = ['api_key'];
 
-    public function cluster(): Cluster
+    public function cluster(): ?Cluster
     {
+        if (! $this->api_url) {
+            return null;
+        }
+
         return new UncloudCluster(
             baseUrl: $this->api_url,
             apiKey: $this->api_key,

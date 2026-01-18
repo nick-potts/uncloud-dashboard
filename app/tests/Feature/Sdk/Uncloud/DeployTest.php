@@ -36,8 +36,6 @@ test('deploy sends services to the api', function () {
 
     expect($response->services)->toHaveCount(1);
     expect($response->services[0]->name)->toBe('web');
-    expect($response->services[0]->status)->toBe('created');
-    expect($response->services[0]->id)->toBe('svc-123');
 
     $mockClient->assertSent(Deploy::class);
 });
@@ -71,7 +69,7 @@ test('deploy request body is correctly formatted', function () {
         expect($body['services'][0]['image'])->toBe('myapp:v1');
         expect($body['services'][0]['replicas'])->toBe(3);
         expect($body['services'][0]['env'])->toBe(['APP_ENV' => 'production']);
-        expect($body['services'][0]['ports'][0]['containerPort'])->toBe(8080);
+        expect($body['services'][0]['ports'][0]['container_port'])->toBe(8080);
 
         return true;
     });

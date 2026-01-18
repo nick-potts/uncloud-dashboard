@@ -23,16 +23,85 @@
             "name": "SSH Key"
         },
         {
-            "name": "Server Provider"
-        },
-        {
             "name": "Project"
         },
         {
             "name": "Service"
+        },
+        {
+            "name": "Live"
         }
     ],
     "paths": {
+        "/v1/live/workspaces": {
+            "get": {
+                "operationId": "live.workspaces",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/WorkspaceResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live/projects": {
+            "get": {
+                "operationId": "live.projects",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProjectResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProjectResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live/services": {
+            "get": {
+                "operationId": "live.services",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ServiceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ServiceResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/projects": {
             "post": {
                 "operationId": "projects.store",
@@ -331,427 +400,6 @@
                 }
             }
         },
-        "/v1/workspaces/{workspace}/server-providers": {
-            "post": {
-                "operationId": "workspaces.server-providers.store",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ServerProviderCreateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "`ServerProviderResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ServerProviderResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            },
-            "get": {
-                "operationId": "workspaces.server-providers.index",
-                "tags": [
-                    "Workspace"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Array of `ServerProviderResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ServerProviderResource"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/server-providers/validate-token": {
-            "post": {
-                "operationId": "workspaces.server-providers.validate-token",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ServerProviderValidateTokenRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "valid": {
-                                            "type": "boolean"
-                                        }
-                                    },
-                                    "required": [
-                                        "valid"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/server-providers/{serverProvider}": {
-            "get": {
-                "operationId": "workspaces.server-providers.show",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`ServerProviderResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ServerProviderResource"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            },
-            "patch": {
-                "operationId": "workspaces.server-providers.update",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ServerProviderUpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "`ServerProviderResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ServerProviderResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "workspaces.server-providers.destroy",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No content"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/server-providers/{serverProvider}/regions": {
-            "get": {
-                "operationId": "workspaces.server-providers.regions",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "regions": {
-                                            "type": "array",
-                                            "items": {}
-                                        }
-                                    },
-                                    "required": [
-                                        "regions"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/server-providers/{serverProvider}/server-types": {
-            "get": {
-                "operationId": "workspaces.server-providers.server-types",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "region",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "server_types": {
-                                            "type": "array",
-                                            "items": {}
-                                        }
-                                    },
-                                    "required": [
-                                        "server_types"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/server-providers/{serverProvider}/toggle": {
-            "post": {
-                "operationId": "workspaces.server-providers.toggle",
-                "tags": [
-                    "Server Provider"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "serverProvider",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server provider ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`ServerProviderResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ServerProviderResource"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
         "/v1/projects/{user}/services": {
             "post": {
                 "operationId": "projects.services.store",
@@ -919,6 +567,46 @@
     },
     "components": {
         "schemas": {
+            "Environment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "workspace_id": {
+                        "type": "integer"
+                    },
+                    "project_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "workspace_id",
+                    "project_id",
+                    "name",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Environment"
+            },
             "EnvironmentResource": {
                 "type": "object",
                 "properties": {
@@ -970,14 +658,17 @@
                     "id": {
                         "type": "string"
                     },
-                    "workspace_id": {
-                        "type": "string"
+                    "workspace": {
+                        "$ref": "#/components/schemas/WorkspaceResource"
                     },
                     "environments": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/EnvironmentResource"
                         }
+                    },
+                    "default_environment": {
+                        "$ref": "#/components/schemas/Environment"
                     },
                     "name": {
                         "type": "string"
@@ -999,8 +690,9 @@
                 },
                 "required": [
                     "id",
-                    "workspace_id",
+                    "workspace",
                     "environments",
+                    "default_environment",
                     "name",
                     "created_at",
                     "updated_at"
@@ -1132,141 +824,6 @@
                 ],
                 "title": "ServerCreateRequest"
             },
-            "ServerProviderCreateRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 255
-                    },
-                    "provider_type": {
-                        "$ref": "#/components/schemas/ServerProviderType"
-                    },
-                    "api_token": {
-                        "type": "string"
-                    },
-                    "region": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 100
-                    }
-                },
-                "required": [
-                    "name",
-                    "provider_type",
-                    "api_token"
-                ],
-                "title": "ServerProviderCreateRequest"
-            },
-            "ServerProviderResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "provider_type": {
-                        "type": "string"
-                    },
-                    "provider_type_label": {
-                        "type": "string",
-                        "enum": [
-                            "DigitalOcean",
-                            "Hetzner"
-                        ]
-                    },
-                    "region": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "is_enabled": {
-                        "type": "boolean"
-                    },
-                    "last_validated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "provider_type",
-                    "provider_type_label",
-                    "region",
-                    "is_enabled",
-                    "last_validated_at",
-                    "created_at",
-                    "updated_at"
-                ],
-                "title": "ServerProviderResource"
-            },
-            "ServerProviderType": {
-                "type": "string",
-                "enum": [
-                    "digitalocean",
-                    "hetzner"
-                ],
-                "title": "ServerProviderType"
-            },
-            "ServerProviderUpdateRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 255
-                    },
-                    "api_token": {
-                        "type": "string"
-                    },
-                    "region": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 100
-                    }
-                },
-                "title": "ServerProviderUpdateRequest"
-            },
-            "ServerProviderValidateTokenRequest": {
-                "type": "object",
-                "properties": {
-                    "provider_type": {
-                        "$ref": "#/components/schemas/ServerProviderType"
-                    },
-                    "api_token": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "provider_type",
-                    "api_token"
-                ],
-                "title": "ServerProviderValidateTokenRequest"
-            },
             "ServerResource": {
                 "type": "object",
                 "properties": {
@@ -1353,6 +910,13 @@
                     "name": {
                         "type": "string"
                     },
+                    "status": {
+                        "type": "string"
+                    },
+                    "schema": {
+                        "type": "array",
+                        "items": {}
+                    },
                     "created_at": {
                         "type": [
                             "string",
@@ -1374,6 +938,8 @@
                     "environment_id",
                     "workspace_id",
                     "name",
+                    "status",
+                    "schema",
                     "created_at",
                     "updated_at"
                 ],

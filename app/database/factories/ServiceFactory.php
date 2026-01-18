@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Environment;
+use App\Models\GitSource;
 use App\Models\Image;
 use App\Models\Project;
 use App\Models\Service;
@@ -37,6 +38,20 @@ class ServiceFactory extends Factory
             return [
                 'image_source_type' => Image::class,
                 'image_source_id' => $image->id,
+            ];
+        });
+    }
+
+    public function withGitSource(?GitSource $gitSource = null): static
+    {
+        return $this->state(function (array $attributes) use ($gitSource) {
+            $gitSource ??= GitSource::factory()->create([
+                'workspace_id' => $attributes['workspace_id'],
+            ]);
+
+            return [
+                'image_source_type' => GitSource::class,
+                'image_source_id' => $gitSource->id,
             ];
         });
     }

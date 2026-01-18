@@ -13,6 +13,8 @@ return new class extends Migration
             $table->foreignId('workspace_id');
             $table->string('name');
             $table->timestamps();
+
+            $table->unique(['workspace_id', 'name']);
         });
     }
 
