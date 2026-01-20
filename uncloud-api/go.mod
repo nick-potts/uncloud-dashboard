@@ -4,9 +4,8 @@ go 1.25.5
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.34.1
-	github.com/docker/docker v28.5.0+incompatible
 	github.com/go-chi/chi/v5 v5.2.3
-	github.com/psviderski/uncloud v0.15.0
+	github.com/psviderski/uncloud v0.16.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.74.2
 	google.golang.org/protobuf v1.36.9
@@ -70,6 +69,7 @@ require (
 	github.com/docker/cli v28.5.0+incompatible // indirect
 	github.com/docker/compose/v2 v2.40.0 // indirect
 	github.com/docker/distribution v2.8.3+incompatible // indirect
+	github.com/docker/docker v28.5.0+incompatible // indirect
 	github.com/docker/docker-credential-helpers v0.9.3 // indirect
 	github.com/docker/go-connections v0.6.0 // indirect
 	github.com/docker/go-events v0.0.0-20190806004212-e31b211e4f1c // indirect
@@ -176,7 +176,7 @@ require (
 	github.com/prometheus/client_model v0.6.1 // indirect
 	github.com/prometheus/common v0.62.0 // indirect
 	github.com/prometheus/procfs v0.15.1 // indirect
-	github.com/psviderski/unregistry v0.3.1 // indirect
+	github.com/psviderski/unregistry v0.4.1 // indirect
 	github.com/quic-go/qpack v0.5.1 // indirect
 	github.com/quic-go/quic-go v0.48.2 // indirect
 	github.com/redis/go-redis/extra/rediscmd/v9 v9.0.5 // indirect

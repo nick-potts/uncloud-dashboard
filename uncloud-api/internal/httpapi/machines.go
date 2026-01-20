@@ -10,6 +10,7 @@ import (
 
 	uc "github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/client"
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/models"
+	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/version"
 )
 
 type listMachinesOutput struct {
@@ -74,8 +75,8 @@ func registerMachineRoutes(hapi huma.API, client uc.UncloudClient) {
 		Security:      []map[string][]string{},
 	}, func(ctx context.Context, _ *struct{}) (*healthOutput, error) {
 		if err := client.Ping(ctx); err != nil {
-			return &healthOutput{Body: models.HealthResponse{Status: "unhealthy", Error: err.Error()}}, nil
+			return &healthOutput{Body: models.HealthResponse{Status: "unhealthy", Version: version.Version, Error: err.Error()}}, nil
 		}
-		return &healthOutput{Body: models.HealthResponse{Status: "healthy"}}, nil
+		return &healthOutput{Body: models.HealthResponse{Status: "healthy", Version: version.Version}}, nil
 	})
 }

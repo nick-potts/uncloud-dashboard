@@ -103,6 +103,7 @@ func TestHealthEndpoint(t *testing.T) {
 			err := json.Unmarshal(rec.Body.Bytes(), &resp)
 			require.NoError(t, err)
 
+			assert.NotEmpty(t, resp.Version)
 			if tt.wantHealthy {
 				assert.Equal(t, "healthy", resp.Status)
 				assert.Empty(t, resp.Error)

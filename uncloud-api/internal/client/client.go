@@ -78,7 +78,8 @@ func (c *Client) ListMachines(ctx context.Context) (api.MachineMembersList, erro
 func (c *Client) Deploy(ctx context.Context, req *models.DeployRequest) (*models.ListServicesResponse, error) {
 	for _, svc := range req.Services {
 		spec := c.toServiceSpec(svc)
-		_, err := c.client.RunService(ctx, spec)
+		deployment := c.client.NewDeployment(spec, nil)
+		_, err := deployment.Run(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("deploy service %s: %w", svc.Name, err)
 		}
@@ -99,8 +100,9 @@ func (c *Client) toServiceSpec(svc models.ServiceConfig) api.ServiceSpec {
 		Replicas: replicas,
 		Mode:     api.ServiceModeReplicated,
 		Container: api.ContainerSpec{
-			Image: svc.Image,
-			Env:   svc.Env,
+			Image:      svc.Image,
+			Env:        svc.Env,
+			PullPolicy: api.PullPolicyAlways,
 		},
 	}
 

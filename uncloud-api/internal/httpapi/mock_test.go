@@ -58,10 +58,18 @@ func (m *MockUncloudClient) AddMachine(ctx context.Context, req *models.AddMachi
 	return args.Get(0).(*models.AddMachineResponse), args.Error(1)
 }
 
-func (m *MockUncloudClient) Deploy(ctx context.Context, req *models.DeployRequest) (*models.DeployResponse, error) {
+func (m *MockUncloudClient) Deploy(ctx context.Context, req *models.DeployRequest) (*models.ListServicesResponse, error) {
 	args := m.Called(ctx, req)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*models.DeployResponse), args.Error(1)
+	return args.Get(0).(*models.ListServicesResponse), args.Error(1)
+}
+
+func (m *MockUncloudClient) ListServices(ctx context.Context) (*models.ListServicesResponse, error) {
+	args := m.Called(ctx)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*models.ListServicesResponse), args.Error(1)
 }
