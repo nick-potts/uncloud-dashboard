@@ -10,11 +10,12 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v4
         with:
-          go-version-file: backend/go.mod
+          go-version-file: uncloud-api/go.mod
+          cache-dependency-path: uncloud-api/go.sum
 
       - name: Build
         run: go build -v ./...
-        working-directory: ./backend
+        working-directory: ./uncloud-api
       - name: Test with the Go CLI
         run: go test ./...
-        working-directory: ./backend
+        working-directory: ./uncloud-api
