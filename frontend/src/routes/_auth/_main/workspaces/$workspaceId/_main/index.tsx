@@ -1,6 +1,10 @@
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FolderIcon } from "lucide-react";
+import { CardGrid } from "@/components/CardGrid";
+import { EmptyState } from "@/components/EmptyState";
+import { SkeletonGrid } from "@/components/SkeletonCard";
 import {
 	Card,
 	CardDescription,
@@ -12,14 +16,24 @@ export const Route = createFileRoute(
 	"/_auth/_main/workspaces/$workspaceId/_main/",
 )({
 	component: ProjectsPage,
+	pendingComponent: PendingComponent,
 	loader: async ({ context: { db } }) => {
 		await db.projects.preload();
 	},
 });
 
+function PendingComponent() {
+	return (
+		<CardGrid>
+			<SkeletonGrid count={3} />
+		</CardGrid>
+	);
+}
+
 function ProjectsPage() {
 	const { workspaceId } = Route.useParams();
 	const { db } = Route.useRouteContext();
+	const navigate = Route.useNavigate();
 
 	const { data: projects = [] } = useLiveQuery(
 		(q) =>
@@ -29,8 +43,25 @@ function ProjectsPage() {
 		[workspaceId],
 	);
 
+	if (projects.length === 0) {
+		return (
+			<EmptyState
+				icon={<FolderIcon className="size-12" />}
+				title="No Projects"
+				description="Create a project to start deploying your applications."
+				actionLabel="New Project"
+				onAction={() =>
+					navigate({
+						to: "/workspaces/$workspaceId/projects/new",
+						params: { workspaceId },
+					})
+				}
+			/>
+		);
+	}
+
 	return (
-		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+		<CardGrid>
 			{projects.map((project) => (
 				<Link
 					key={project.id}
@@ -54,6 +85,6 @@ function ProjectsPage() {
 					</Card>
 				</Link>
 			))}
-		</div>
+		</CardGrid>
 	);
 }

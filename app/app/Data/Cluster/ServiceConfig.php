@@ -10,6 +10,7 @@ class ServiceConfig extends Data
      * @param  array<string, string>  $env
      * @param  array<string, string>  $labels
      * @param  PortConfig[]  $ports
+     * @param  VolumeConfig[]  $volumes
      */
     public function __construct(
         public string $name,
@@ -18,5 +19,6 @@ class ServiceConfig extends Data
         public array $env = [],
         public array $labels = [],
         public array $ports = [],
+        public array $volumes = [],
     ) {}
 }

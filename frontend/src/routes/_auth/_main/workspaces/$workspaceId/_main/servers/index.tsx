@@ -1,30 +1,184 @@
-import { useLiveQuery } from "@tanstack/react-db";
-import { createFileRoute } from "@tanstack/react-router";
+import { formOptions } from "@tanstack/react-form";
+import { useLiveSuspenseQuery } from "@tanstack/react-db";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { eq } from "@tanstack/react-db";
+import { ServerIcon } from "lucide-react";
+import { z } from "zod";
+import { CardGrid } from "@/components/CardGrid";
+import { EmptyState } from "@/components/EmptyState";
+import { SkeletonGrid } from "@/components/SkeletonCard";
+import { setFormErrors, useAppForm, withForm } from "@/components/form";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import type { ProvisioningData } from "@/db/actions/createProvisioning";
+import { zCreateProvisioningData } from "@/api/zod.gen";
 import ServerCard from "./-components/ServerCard";
+
+const serverSearchSchema = z.object({
+	new: z.boolean().optional().catch(false),
+});
 
 export const Route = createFileRoute(
 	"/_auth/_main/workspaces/$workspaceId/_main/servers/",
 )({
+	validateSearch: serverSearchSchema,
 	component: ServersPage,
-	loader: async ({ params, context: { db } }) => {
-		await db.getServersCollection(params.workspaceId).preload();
+	pendingComponent: PendingComponent,
+});
+
+function PendingComponent() {
+	return (
+		<CardGrid>
+			<SkeletonGrid count={3} />
+		</CardGrid>
+	);
+}
+
+const provisioningFormOpts = formOptions({
+	defaultValues: {
+		host: "",
+		ssh_key_id: undefined as unknown as number,
+		ssh_user: "root",
+	} as ProvisioningData,
+});
+
+const AddServerDialogForm = withForm({
+	...provisioningFormOpts,
+	props: {
+		sshKeyOptions: [] as { value: number; label: string }[],
+	},
+	render: function Render({ form, sshKeyOptions }) {
+		return (
+			<>
+				<form.AppField name="host">
+					{(field) => (
+						<field.TextField
+							label="Host"
+							placeholder="192.168.1.100 or server.example.com"
+						/>
+					)}
+				</form.AppField>
+
+				<form.AppField name="ssh_key_id">
+					{(field) => (
+						<field.SelectField
+							label="SSH Key"
+							options={sshKeyOptions}
+							placeholder="Select an SSH key"
+						/>
+					)}
+				</form.AppField>
+
+				<form.AppField name="ssh_user">
+					{(field) => (
+						<field.TextField label="SSH User" placeholder="root" />
+					)}
+				</form.AppField>
+
+				<DialogFooter>
+					<form.AppForm>
+						<form.SubmitButton>Add Server</form.SubmitButton>
+					</form.AppForm>
+				</DialogFooter>
+			</>
+		);
 	},
 });
 
 function ServersPage() {
 	const { workspaceId } = Route.useParams();
 	const { db } = Route.useRouteContext();
+	const { new: dialogOpen } = Route.useSearch();
+	const navigate = Route.useNavigate();
 
-	const { data: servers = [] } = useLiveQuery(
-		(q) => q.from({ server: db.getServersCollection(workspaceId) }),
+	const setDialogOpen = (open: boolean) => {
+		navigate({
+			search: open ? { new: true } : undefined,
+		});
+	};
+
+	const { data: servers = [] } = useLiveSuspenseQuery(
+		(q) => q.from({ server: db.servers }),
+		[],
+	);
+
+	const { data: sshKeys = [] } = useLiveSuspenseQuery(
+		(q) =>
+			q
+				.from({ sshKey: db.sshKeys })
+				.where(({ sshKey }) => eq(sshKey.workspace_id, Number(workspaceId))),
 		[workspaceId],
 	);
 
+	const form = useAppForm({
+		...provisioningFormOpts,
+		validators: {
+			onBlur: zCreateProvisioningData.shape.body,
+		},
+		onSubmit: async ({ value }) => {
+			try {
+				const provisioning = await db.actions.createProvisioning({
+					path: { workspace: Number(workspaceId) },
+					body: value,
+				});
+
+				form.reset();
+				navigate({
+					to: "/workspaces/$workspaceId/provisionings/$provisioningId",
+					params: { workspaceId, provisioningId: provisioning.id },
+				});
+			} catch (error) {
+				setFormErrors(form, error);
+			}
+		},
+	});
+
+	const sshKeyOptions = sshKeys.map((key) => ({
+		value: Number(key.id),
+		label: key.name,
+	}));
+
 	return (
-		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-			{servers.map((server) => (
-				<ServerCard key={server.id} server={server} />
-			))}
-		</div>
+		<>
+			{servers.length === 0 ? (
+				<EmptyState
+					icon={<ServerIcon className="size-12" />}
+					title="No Servers"
+					description="Add a server to start provisioning your infrastructure."
+					actionLabel="Add Server"
+					onAction={() => setDialogOpen(true)}
+				/>
+			) : (
+				<CardGrid>
+					{servers.map((server) => (
+						<Link
+							key={server.id}
+							to="/workspaces/$workspaceId/servers/$serverId"
+							params={{ workspaceId, serverId: server.id }}
+						>
+							<ServerCard server={server} />
+						</Link>
+					))}
+				</CardGrid>
+			)}
+
+			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+				<DialogContent className="sm:max-w-[425px]">
+					<DialogHeader>
+						<DialogTitle>Add Server</DialogTitle>
+						<DialogDescription>
+							Provision a new server using SSH.
+						</DialogDescription>
+					</DialogHeader>
+					<AddServerDialogForm form={form} sshKeyOptions={sshKeyOptions} />
+				</DialogContent>
+			</Dialog>
+		</>
 	);
 }

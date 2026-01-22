@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import {QueryClient} from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { client } from "./api/client.gen";
@@ -7,6 +7,7 @@ import { NotFound } from "./components/NotFound";
 import { createDB } from "./db";
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen";
+
 
 // Create a new router instance
 export const getRouter = () => {
@@ -30,11 +31,12 @@ export const getRouter = () => {
 		},
 	});
 
-	const db = createDB(queryClient);
+	const db = createDB(queryClient, globalThis.Echo);
+
 
 	const router = createRouter({
 		routeTree,
-		context: { queryClient, db },
+		context: { queryClient, db, echo: globalThis.Echo },
 		defaultPreload: "render",
 		defaultNotFoundComponent: NotFound,
 		defaultErrorComponent: ErrorComponent,

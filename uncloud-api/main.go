@@ -18,7 +18,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	uncloudclient "github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/client"
+	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/client"
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/config"
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/httpapi"
 )
@@ -27,7 +27,6 @@ func main() {
 	openAPIFlag := flag.Bool("openapi", false, "Output OpenAPI spec to stdout and exit")
 	flag.Parse()
 
-	// Load config early so we can set up middleware before routes
 	cfg, err := config.Load()
 	if err != nil && !*openAPIFlag {
 		log.Fatalf("failed to load config: %v", err)
@@ -35,84 +34,98 @@ func main() {
 
 	router := chi.NewRouter()
 
-	// Middleware must be defined before any routes (including huma's internal routes)
 	if !*openAPIFlag {
 		if cfg.APIKey == "" {
 			log.Fatal("UNCLOUD_API_KEY environment variable is required")
 		}
-		router.Use(middleware.RequestID)
-		router.Use(middleware.Recoverer)
-		router.Use(middleware.Logger)
+		router.Use(middleware.RequestID, middleware.Recoverer, middleware.Logger)
 		router.Use(httpapi.APIKeyMiddleware(cfg.APIKey))
 	}
 
-	humaConfig := huma.DefaultConfig("Uncloud API", "1.0.0")
-	humaConfig.Components.Schemas = huma.NewMapRegistry("#/components/schemas/", httpapi.SchemaNamer)
-	humaConfig.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+	api := humachi.New(router, newHumaConfig())
+
+	if *openAPIFlag {
+		httpapi.RegisterRoutes(api, nil)
+		outputOpenAPISpec(api)
+		return
+	}
+
+	c, err := connectClient(cfg)
+	if err != nil {
+		log.Fatalf("Failed to create uncloud client: %v", err)
+	}
+	defer c.Close()
+
+	// Clean up exited containers from previous deploys of this service.
+	// This handles the case where uncloud-api deploys itself and gets killed
+	// before it can remove its old container.
+	if cfg.ServiceName != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		if err := c.CleanupExitedContainers(ctx, cfg.ServiceName); err != nil {
+			log.Printf("Warning: failed to cleanup exited containers: %v", err)
+		}
+		cancel()
+	}
+
+	httpapi.RegisterRoutes(api, c)
+	runServer(cfg.Port, router)
+}
+
+func newHumaConfig() huma.Config {
+	cfg := huma.DefaultConfig("Uncloud API", "1.0.0")
+	cfg.Components.Schemas = huma.NewMapRegistry("#/components/schemas/", httpapi.SchemaNamer)
+	cfg.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"bearerAuth": {
 			Type:         "http",
 			Scheme:       "bearer",
 			BearerFormat: "API Key",
 		},
 	}
-	humaConfig.Components.Responses = map[string]*huma.Response{
-		"Unauthorized": {
-			Description: "Unauthorized",
-		},
+	cfg.Components.Responses = map[string]*huma.Response{
+		"Unauthorized": {Description: "Unauthorized"},
 	}
-	humaConfig.Security = []map[string][]string{{"bearerAuth": {}}}
-	humaConfig.OnAddOperation = append(humaConfig.OnAddOperation, func(_ *huma.OpenAPI, op *huma.Operation) {
-		if op.Path == "/health" {
-			op.Security = []map[string][]string{}
-			return
-		}
-		if op.Responses == nil {
-			op.Responses = map[string]*huma.Response{}
-		}
-		if _, exists := op.Responses["401"]; !exists {
-			op.Responses["401"] = &huma.Response{Ref: "#/components/responses/Unauthorized"}
-		}
-	})
+	cfg.Security = []map[string][]string{{"bearerAuth": {}}}
+	cfg.OnAddOperation = append(cfg.OnAddOperation, addUnauthorizedResponse)
+	return cfg
+}
 
-	api := humachi.New(router, humaConfig)
-
-	// For OpenAPI output, register routes with nil client and output spec
-	if *openAPIFlag {
-		httpapi.RegisterRoutes(api, nil)
-		spec, err := json.MarshalIndent(api.OpenAPI(), "", "  ")
-		if err != nil {
-			log.Fatalf("Failed to marshal OpenAPI spec: %v", err)
-		}
-		fmt.Println(string(spec))
+func addUnauthorizedResponse(_ *huma.OpenAPI, op *huma.Operation) {
+	if op.Path == "/health" {
+		op.Security = []map[string][]string{}
 		return
 	}
+	if op.Responses == nil {
+		op.Responses = map[string]*huma.Response{}
+	}
+	if _, exists := op.Responses["401"]; !exists {
+		op.Responses["401"] = &huma.Response{Ref: "#/components/responses/Unauthorized"}
+	}
+}
 
-	// Server mode - connect via TCP if configured, otherwise Unix socket
-	var client *uncloudclient.Client
+func outputOpenAPISpec(api huma.API) {
+	spec, err := json.MarshalIndent(api.OpenAPI(), "", "  ")
+	if err != nil {
+		log.Fatalf("Failed to marshal OpenAPI spec: %v", err)
+	}
+	fmt.Println(string(spec))
+}
+
+func connectClient(cfg config.Config) (*client.Client, error) {
 	if cfg.TCPAddress != "" {
 		log.Printf("Connecting to uncloud via TCP: %s", cfg.TCPAddress)
-		client, err = uncloudclient.NewTCP(cfg.TCPAddress)
-	} else {
-		log.Printf("Connecting to uncloud via socket: %s", cfg.SocketPath)
-		client, err = uncloudclient.New(cfg.SocketPath)
+		return client.NewTCP(cfg.TCPAddress)
 	}
-	if err != nil {
-		log.Fatalf("Failed to create uncloud client: %v", err)
-	}
-	defer func() {
-		if err := client.Close(); err != nil {
-			log.Printf("Error closing uncloud client: %v", err)
-		}
-	}()
+	log.Printf("Connecting to uncloud via socket: %s", cfg.SocketPath)
+	return client.New(cfg.SocketPath)
+}
 
-	httpapi.RegisterRoutes(api, client)
-
+func runServer(port string, handler http.Handler) {
 	srv := &http.Server{
-		Addr:    ":" + cfg.Port,
-		Handler: router,
+		Addr:    ":" + port,
+		Handler: handler,
 	}
 
-	done := make(chan bool)
+	done := make(chan struct{})
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
@@ -129,7 +142,7 @@ func main() {
 		close(done)
 	}()
 
-	log.Printf("Starting server on :%s", cfg.Port)
+	log.Printf("Starting server on :%s", port)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("Server error: %v", err)
 	}

@@ -16,7 +16,7 @@ export const Route = createFileRoute(
 });
 
 function RouteComponent() {
-	const { environmentId, projectId } = Route.useParams();
+	const { environmentId } = Route.useParams();
 	const { db } = Route.useRouteContext();
 
 	const [isPending, startTransition] = useTransition();
@@ -44,8 +44,8 @@ function RouteComponent() {
 		startTransition(async () => {
 			try {
 				await db.actions.createService({
-					projectId,
-					environmentId,
+					path: { user: Number(environmentId) },
+					body: { environment_id: environmentId },
 				});
 				setMenuOpen(false);
 			} catch (error) {

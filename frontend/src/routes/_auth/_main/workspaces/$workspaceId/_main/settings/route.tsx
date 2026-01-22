@@ -5,7 +5,7 @@ import {
 	useMatches,
 } from "@tanstack/react-router";
 import { KeyRound, Settings } from "lucide-react";
-import { workspacesSshKeysIndexOptions } from "@/api/@tanstack/react-query.gen";
+import { listSshKeysOptions } from "@/api/@tanstack/react-query.gen";
 import {
 	Sidebar,
 	SidebarContent,
@@ -26,7 +26,7 @@ export const Route = createFileRoute(
 	component: SettingsLayout,
 	loader: async ({ params, context: { queryClient } }) => {
 		await queryClient.ensureQueryData(
-			workspacesSshKeysIndexOptions({
+			listSshKeysOptions({
 				path: { workspace: Number(params.workspaceId) },
 			}),
 		);

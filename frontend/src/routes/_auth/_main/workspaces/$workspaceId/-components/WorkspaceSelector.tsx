@@ -69,7 +69,7 @@ export default function WorkspaceSelector({
 					))}
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
-				<Link to="/new" search={{ workspaceId: undefined, create: true }}>
+				<Link to="/workspaces/new">
 					<DropdownMenuItem className="gap-2">
 						<Plus className="h-4 w-4" />
 						Create workspace asdf

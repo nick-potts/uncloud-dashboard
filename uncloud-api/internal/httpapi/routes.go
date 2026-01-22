@@ -3,12 +3,12 @@ package httpapi
 import (
 	"github.com/danielgtaylor/huma/v2"
 
-	uc "github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/client"
+	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/client"
 )
 
 // RegisterRoutes wires all Huma routes.
-func RegisterRoutes(api huma.API, client uc.UncloudClient) {
-	registerMachineRoutes(api, client)
-	registerServiceRoutes(api, client)
-	registerDeployRoutes(api, client)
+func RegisterRoutes(api huma.API, c client.UncloudClient) {
+	registerMachineRoutes(api, c)
+	registerServiceRoutes(api, c)
+	registerDeployRoutes(api, c)
 }

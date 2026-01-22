@@ -3,9 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { KeyRound, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import {
-	workspacesSshKeysIndexOptions,
-	workspacesSshKeysStoreMutation,
+	createSshKeyMutation,
+	listSshKeysOptions,
 } from "@/api/@tanstack/react-query.gen";
+import type { SshKeyResource } from "@/api/types.gen";
 import {
 	isLaravelValidationError,
 	setFormErrors,
@@ -55,12 +56,12 @@ function SshKeysPage() {
 	const [dialogOpen, setDialogOpen] = useState(false);
 
 	const { data: sshKeys } = useSuspenseQuery(
-		workspacesSshKeysIndexOptions({
+		listSshKeysOptions({
 			path: { workspace: Number(workspaceId) },
 		}),
 	);
 
-	const createMutation = useMutation(workspacesSshKeysStoreMutation());
+	const createMutation = useMutation(createSshKeyMutation());
 
 	const form = useAppForm({
 		defaultValues: {
@@ -76,7 +77,7 @@ function SshKeysPage() {
 				});
 
 				await queryClient.invalidateQueries(
-					workspacesSshKeysIndexOptions({
+					listSshKeysOptions({
 						path: { workspace: Number(workspaceId) },
 					}),
 				);
@@ -104,7 +105,7 @@ function SshKeysPage() {
 				</Button>
 			</div>
 
-			{sshKeys.length === 0 ? (
+			{(sshKeys as SshKeyResource[]).length === 0 ? (
 				<Card>
 					<CardContent className="py-12">
 						<Empty>
@@ -141,7 +142,7 @@ function SshKeysPage() {
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{sshKeys.map((key) => (
+								{(sshKeys as SshKeyResource[]).map((key) => (
 									<TableRow key={key.id}>
 										<TableCell className="font-medium">{key.name}</TableCell>
 										<TableCell>

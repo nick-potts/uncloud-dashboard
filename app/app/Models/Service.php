@@ -7,6 +7,9 @@ use App\Data\Cluster\PortConfig;
 use App\Data\Service\ServiceConfigSnapshot;
 use App\Enums\DeploymentStatus;
 use App\Enums\ServiceStatus;
+use App\Http\Resources\ServiceResource;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Service extends Model
 {
-    use HasFactory;
+    use BroadcastsEvents, HasFactory;
 
     protected function casts(): array
     {
@@ -26,9 +29,24 @@ class Service extends Model
         ];
     }
 
+    public function broadcastOn(string $event): array
+    {
+        return [new PrivateChannel("workspaces.{$this->workspace_id}")];
+    }
+
+    public function broadcastWith(string $event): array
+    {
+        return ['model' => ServiceResource::make($this)->resolve()];
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function environment(): BelongsTo
+    {
+        return $this->belongsTo(Environment::class);
     }
 
     public function workspace(): BelongsTo
@@ -130,11 +148,13 @@ class Service extends Model
 
     public function getRunningConfig(): ?ServiceConfigSnapshot
     {
-        $clusterConfig = $this->workspace->cluster()?->config();
+        $cluster = $this->workspace->cluster();
 
-        if (! $clusterConfig) {
+        if (! $cluster) {
             return null;
         }
+
+        $clusterConfig = $cluster->config();
 
         $running = collect($clusterConfig->services)
             ->firstWhere('name', $this->name);

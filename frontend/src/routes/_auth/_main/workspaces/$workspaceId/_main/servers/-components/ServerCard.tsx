@@ -15,7 +15,7 @@ export default function ServerCard({ server }: ServerCardProps) {
 		<Card>
 			<CardHeader>
 				<CardTitle>{server.name}</CardTitle>
-				<CardDescription>{server.host}</CardDescription>
+				<CardDescription className="font-mono">{server.public_ip ?? "No IP"}</CardDescription>
 			</CardHeader>
 		</Card>
 	);

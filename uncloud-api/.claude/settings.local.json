@@ -5,7 +5,8 @@
       "Bash(go test:*)",
       "Bash(go vet:*)",
       "Bash(git status coverage.html)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(tree:*)"
     ]
   }
 }

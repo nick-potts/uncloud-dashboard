@@ -1,9 +1,11 @@
 import { eq } from "@tanstack/db";
-import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { ReactFlowProvider } from "@xyflow/react";
 import reactFlowCss from "@xyflow/react/dist/style.css?url";
+import { HeaderPortalLeft } from "@/components/HeaderPortal";
+import EnvironmentHeader from "./-components/EnvironmentHeader";
 import { FlowContent } from "./-components/FlowContent";
+import {useLiveSuspenseQuery} from "@tanstack/react-db";
 
 export const Route = createFileRoute(
 	"/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId",
@@ -17,7 +19,7 @@ export const Route = createFileRoute(
 			},
 		],
 	}),
-	beforeLoad: async ({ params, context: { db, project } }) => {
+	beforeLoad: async ({ params, context: { project } }) => {
 		// Validate that the environment exists in this project
 		const environment = project.environments.find(
 			(env: { id: string | number }) =>
@@ -27,11 +29,12 @@ export const Route = createFileRoute(
 			throw notFound({});
 		}
 
-		// Preload services
-		await db.services.preload();
-
 		return { environment };
 	},
+    loader: ({context: {db}}) => {
+        // Preload services
+        db.services.preload();
+    }
 });
 
 function RouteComponent() {
@@ -40,8 +43,7 @@ function RouteComponent() {
 	const { db } = Route.useRouteContext();
 	const projectId = project.id.toString();
 
-	// Live query for the project to get reactive updates
-	useLiveQuery(
+	useLiveSuspenseQuery(
 		(q) =>
 			q
 				.from({ project: db.projects })
@@ -53,15 +55,24 @@ function RouteComponent() {
 	const flowId = "flow-root";
 
 	return (
-		<div id={flowId} className="relative">
-			<ReactFlowProvider>
-				<FlowContent
-					db={db}
+		<>
+			<HeaderPortalLeft>
+				<EnvironmentHeader
 					workspaceId={workspaceId}
+					projectId={projectId}
 					environmentId={environmentId}
 				/>
-				<Outlet />
-			</ReactFlowProvider>
-		</div>
+			</HeaderPortalLeft>
+			<div id={flowId} className="relative">
+				<ReactFlowProvider>
+					<FlowContent
+						db={db}
+						workspaceId={workspaceId}
+						environmentId={environmentId}
+					/>
+					<Outlet />
+				</ReactFlowProvider>
+			</div>
+		</>
 	);
 }

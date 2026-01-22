@@ -8,12 +8,14 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { DB } from "@/db";
+import type Echo from "laravel-echo";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
 interface MyRouterContext {
 	queryClient: QueryClient;
 	db: DB;
+	echo: InstanceType<typeof Echo>|undefined;
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
@@ -38,7 +40,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
-
 	shellComponent: RootDocument,
 });
 

@@ -2,12 +2,13 @@
 
 namespace App\Actions;
 
+use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Str;
 
 class WorkspaceCreateAction
 {
-    public function __invoke(?string $name = null): Workspace
+    public function __invoke(?string $name = null, ?User $user = null): Workspace
     {
         $workspace = Workspace::query()
             ->create([
@@ -15,7 +16,7 @@ class WorkspaceCreateAction
                 'api_key' => Str::random(64),
             ]);
 
-        if ($user = auth()->user()) {
+        if ($user) {
             $workspace->users()->attach($user);
         }
 

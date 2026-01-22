@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\ProvisioningStatus;
 use App\Models\Provisioning;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -12,14 +11,36 @@ class ProvisioningResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $allLogs = $this->logs()->orderBy('id')->get();
+
+        $getCategory = function (string $category) use ($allLogs): ?ProvisioningCategoryResource {
+            $categoryLogs = $allLogs->where('category', $category);
+            $latestMessage = $categoryLogs->where('is_output', false)->last();
+
+            if (! $latestMessage) {
+                return null;
+            }
+
+            return new ProvisioningCategoryResource([
+                'message' => $latestMessage->message,
+                'output' => $categoryLogs->where('is_output', true)->pluck('message')->values()->all(),
+            ]);
+        };
+
         return [
             'id' => (string) $this->id,
-            'server_id' => (string) $this->server_id,
+            'workspace' => WorkspaceResource::make($this->workspace),
             'status' => $this->status,
             'started_at' => $this->started_at,
             'completed_at' => $this->completed_at,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'logs' => [
+                'connecting' => $getCategory('connecting'),
+                'verifying' => $getCategory('verifying'),
+                'installing' => $getCategory('installing'),
+                'initializing' => $getCategory('initializing'),
+                'deploying' => $getCategory('deploying'),
+                'ready' => $getCategory('ready'),
+            ],
         ];
     }
 }

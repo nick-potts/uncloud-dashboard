@@ -1,113 +1,119 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { projectsServicesStore, projectsStore } from "@/api/sdk.gen";
-import type { ProjectResource, ServiceResource } from "@/api/types.gen";
-import {
-	createProjectsCollection,
-	type ProjectsCollection,
-} from "./collections/projects";
-import {
-	createServersCollection,
-	type ServersCollection,
-} from "./collections/servers";
-import {
-	createServicesCollection,
-	type ServicesCollection,
-} from "./collections/services";
-import {
-	createWorkspacesCollection,
-	type WorkspacesCollection,
-} from "./collections/workspaces";
+import type Echo from "laravel-echo";
+import { createProjectAction } from "./actions/createProject";
+import { createProvisioningAction } from "./actions/createProvisioning";
+import { createServiceAction } from "./actions/createService";
+import { createEnvironmentsCollection } from "./collections/environments";
+import { createProjectsCollection } from "./collections/projects";
+import { createProvisioningsCollection } from "./collections/provisionings";
+import { createServersCollection } from "./collections/servers";
+import { createServicesCollection } from "./collections/services";
+import { createSshKeysCollection } from "./collections/ssh-keys";
+import { createWorkspacesCollection } from "./collections/workspaces";
+import type {
+	EnvironmentResource,
+	ProjectResource,
+	ProvisioningResource,
+	ServiceResource,
+	SshKeyResource,
+	WorkspaceResource,
+} from "@/api";
 
-export interface CreateProjectParams {
-	workspaceId?: string;
-	name?: string;
-}
+export type DB = ReturnType<typeof createDB>;
 
-export interface CreateServiceParams {
-	projectId: string;
-	environmentId: string;
-	name?: string;
-}
-
-export interface DB {
-	// Global collections (using live endpoints)
-	workspaces: WorkspacesCollection;
-	projects: ProjectsCollection;
-	services: ServicesCollection;
-
-	// Servers still workspace-scoped (no live endpoint)
-	getServersCollection: (workspaceId: string) => ServersCollection;
-
-	// Actions that coordinate across collections
-	actions: {
-		createProject: (params: CreateProjectParams) => Promise<ProjectResource>;
-		createService: (params: CreateServiceParams) => Promise<ServiceResource>;
-	};
-}
-
-export function createDB(queryClient: QueryClient): DB {
+export function createDB(queryClient: QueryClient, echo: InstanceType<typeof Echo<'reverb'>> | undefined) {
 	// Global collections
 	const workspaces = createWorkspacesCollection(queryClient);
 	const projects = createProjectsCollection(queryClient);
+	const environments = createEnvironmentsCollection(queryClient);
+	const servers = createServersCollection(queryClient);
 	const services = createServicesCollection(queryClient);
+	const sshKeys = createSshKeysCollection(queryClient);
+	const provisionings = createProvisioningsCollection(queryClient);
 
-	// Cached workspace-scoped collections for servers
-	const serversCache = new Map<string, ServersCollection>();
+	// Eagerly preload all collections (fire and forget)
+	workspaces.preload();
+	projects.preload();
+	environments.preload();
+	services.preload();
+	sshKeys.preload();
+	provisionings.preload();
+	servers.preload();
 
-	const getServersCollection = (workspaceId: string): ServersCollection => {
-		let collection = serversCache.get(workspaceId);
-		if (!collection) {
-			collection = createServersCollection(queryClient, workspaceId);
-			serversCache.set(workspaceId, collection);
-		}
-		return collection;
-	};
+	// Subscribe to workspace-scoped broadcast events
+	function subscribeToWorkspace(workspaceId: string | number) {
+		if (!echo) return;
 
-	// Actions
-	const createProject = async (
-		params: CreateProjectParams,
-	): Promise<ProjectResource> => {
-		const { data } = await projectsStore({
-			body: {
-				workspace_id: params.workspaceId,
-				name: params.name,
-			},
-			throwOnError: true,
+        console.log('subscribing to workspace', workspaceId)
+
+        echo.private(`workspaces.${workspaceId}`)
+			// Workspace events
+			.listen("WorkspaceCreated", (e: { model: WorkspaceResource }) => workspaces.utils.writeInsert(e.model))
+			.listen("WorkspaceUpdated", (e: { model: WorkspaceResource }) => workspaces.utils.writeUpdate(e.model))
+			.listen("WorkspaceDeleted", (e: { model: WorkspaceResource }) => workspaces.utils.writeDelete(e.model.id))
+			// Project events
+			.listen("ProjectCreated", (e: { model: ProjectResource }) => projects.utils.writeInsert(e.model))
+			.listen("ProjectUpdated", (e: { model: ProjectResource }) => projects.utils.writeUpdate(e.model))
+			.listen("ProjectDeleted", (e: { model: ProjectResource }) => projects.utils.writeDelete(e.model.id))
+			// Environment events
+			.listen("EnvironmentCreated", (e: { model: EnvironmentResource }) => environments.utils.writeInsert(e.model))
+			.listen("EnvironmentUpdated", (e: { model: EnvironmentResource }) => environments.utils.writeUpdate(e.model))
+			.listen("EnvironmentDeleted", (e: { model: EnvironmentResource }) => environments.utils.writeDelete(e.model.id))
+			// Service events
+			.listen("ServiceCreated", (e: { model: ServiceResource }) => services.utils.writeInsert(e.model))
+			.listen("ServiceUpdated", (e: { model: ServiceResource }) => services.utils.writeUpdate(e.model))
+			.listen("ServiceDeleted", (e: { model: ServiceResource }) => services.utils.writeDelete(e.model.id))
+			// SshKey events
+			.listen("SshKeyCreated", (e: { model: SshKeyResource }) => sshKeys.utils.writeInsert(e.model))
+			.listen("SshKeyUpdated", (e: { model: SshKeyResource }) => sshKeys.utils.writeUpdate(e.model))
+			.listen("SshKeyDeleted", (e: { model: SshKeyResource }) => sshKeys.utils.writeDelete(e.model.id))
+			// Provisioning events
+			.listen("ProvisioningCreated", (e: { model: ProvisioningResource }) => provisionings.utils.writeInsert(e.model))
+			.listen("ProvisioningUpdated", (e: { model: ProvisioningResource }) => provisionings.utils.writeUpdate(e.model))
+			.listen("ProvisioningDeleted", (e: { model: ProvisioningResource }) => provisionings.utils.writeDelete(e.model.id));
+	}
+
+	function unsubscribeFromWorkspace(workspaceId: string | number) {
+		echo?.leave(`workspaces.${workspaceId}`);
+	}
+
+	// Auto-subscribe to all workspaces
+	if (echo) {
+		const subscribedIds = new Set<string>();
+
+
+		workspaces.subscribeChanges((changes) => {
+			for (const change of changes) {
+				if (change.type === "insert" && change.value?.id) {
+					if (!subscribedIds.has(change.value.id)) {
+						subscribedIds.add(change.value.id);
+						subscribeToWorkspace(change.value.id);
+					}
+				} else if (change.type === "delete" && change.key) {
+					const key = change.key as string;
+					if (subscribedIds.has(key)) {
+						subscribedIds.delete(key);
+						unsubscribeFromWorkspace(key);
+					}
+				}
+			}
 		});
-
-		// Update the projects collection
-		projects.utils.writeUpsert(data);
-		workspaces.utils.writeUpsert(data.workspace);
-
-		return data;
-	};
-
-	const createService = async (
-		params: CreateServiceParams,
-	): Promise<ServiceResource> => {
-		const { data } = await projectsServicesStore({
-			path: { user: Number(params.projectId) },
-			body: {
-				environment_id: params.environmentId,
-				name: params.name,
-			},
-			throwOnError: true,
-		});
-
-		// Update the services collection
-		services.utils.writeUpsert(data);
-
-		return data;
-	};
+	}
 
 	return {
 		workspaces,
 		projects,
+		environments,
+		servers,
 		services,
-		getServersCollection,
+		sshKeys,
+		provisionings,
+		subscribeToWorkspace,
+		unsubscribeFromWorkspace,
 		actions: {
-			createProject,
-			createService,
+			createProject: createProjectAction(projects, workspaces),
+			createProvisioning: createProvisioningAction(provisionings),
+			createService: createServiceAction(services),
 		},
 	};
 }

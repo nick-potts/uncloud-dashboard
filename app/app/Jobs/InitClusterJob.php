@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Enums\ProvisioningStatus;
 use App\Models\Provisioning;
-use App\Models\Workspace;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
@@ -16,7 +15,9 @@ class InitClusterJob implements ShouldQueue
     use Queueable;
 
     public int $timeout = 600;
+
     public int $maxExceptions = 1;
+
     public int $tries = 0;
 
     public function __construct(
@@ -33,8 +34,8 @@ class InitClusterJob implements ShouldQueue
     {
         return [
             (new WithoutOverlapping('init-cluster:'.$this->provisioning->workspace_id))
-                ->expireAfter(10*60)
-                ->dontRelease()
+                ->expireAfter(10 * 60)
+                ->dontRelease(),
         ];
     }
 
@@ -53,11 +54,13 @@ class InitClusterJob implements ShouldQueue
 
             $cmd = [$script, $target, $keyPath];
 
-            $result = Process::timeout($this->timeout)->run($cmd, function (string $type, string $line) {
-                foreach (explode("\n", $line) as $singleLine) {
-                    $this->parseLine(trim($singleLine));
-                }
-            });
+            $result = Process::timeout($this->timeout)
+                ->env(['UNCLOUD_API_KEY' => $this->provisioning->workspace->api_key])
+                ->run($cmd, function (string $type, string $line) {
+                    foreach (explode("\n", $line) as $singleLine) {
+                        $this->parseLine(trim($singleLine));
+                    }
+                });
 
             if (! $result->successful()) {
                 throw new \RuntimeException(sprintf(
@@ -97,6 +100,15 @@ class InitClusterJob implements ShouldQueue
     private function parseLine(string $line): void
     {
         if (empty($line)) {
+            return;
+        }
+
+        // Parse special api_url line: [api_url] https://...
+        if (preg_match('/^\[api_url\]\s*(.+)$/', $line, $matches)) {
+            $this->provisioning->workspace->update([
+                'api_url' => trim($matches[1]),
+            ]);
+
             return;
         }
 

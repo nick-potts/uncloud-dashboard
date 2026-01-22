@@ -24,68 +24,68 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
-//
-//        $workspace = Workspace::factory()->create([
-//            'name' => 'Default Workspace',
-//            'api_url' => env('UNCLOUD_API_URL', 'http://127.0.0.1:8081'),
-//            'api_key' => env('UNCLOUD_API_KEY', 'dev-api-key'),
-//        ]);
-//
-//        $workspace->users()->attach($user);
-//
-//        // Create SSH key (use real key if available, otherwise generate dummy)
-//        $sshKey = $this->createSshKey($workspace);
-//
-//        // Create a sample project with environments
-//        $project = Project::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'name' => 'My App',
-//        ]);
-//
-//        $prodEnv = Environment::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'project_id' => $project->id,
-//            'name' => 'production',
-//        ]);
-//
-//        $stagingEnv = Environment::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'project_id' => $project->id,
-//            'name' => 'staging',
-//        ]);
-//
-//        // Create services for the project
-//        Service::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'project_id' => $project->id,
-//            'environment_id' => $prodEnv->id,
-//            'name' => 'web',
-//        ]);
-//
-//        Service::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'project_id' => $project->id,
-//            'environment_id' => $prodEnv->id,
-//            'name' => 'worker',
-//        ]);
-//
-//        Service::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'project_id' => $project->id,
-//            'environment_id' => $stagingEnv->id,
-//            'name' => 'web',
-//        ]);
-//
-//        // Create a server
-//        Server::factory()->create([
-//            'workspace_id' => $workspace->id,
-//            'ssh_key_id' => $sshKey->id,
-//            'name' => 'server-1',
-//            'host' => '127.0.0.1',
-//            'ssh_user' => 'root',
-//            'port' => 22,
-//            'cluster_machine_id' => null, // Not provisioned yet
-//        ]);
+        //
+        //        $workspace = Workspace::factory()->create([
+        //            'name' => 'Default Workspace',
+        //            'api_url' => env('UNCLOUD_API_URL', 'http://127.0.0.1:8081'),
+        //            'api_key' => env('UNCLOUD_API_KEY', 'dev-api-key'),
+        //        ]);
+        //
+        //        $workspace->users()->attach($user);
+        //
+        //        // Create SSH key (use real key if available, otherwise generate dummy)
+        $sshKey = $this->createSshKey($user->defaultWorkspace);
+        //
+        //        // Create a sample project with environments
+        //        $project = Project::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'name' => 'My App',
+        //        ]);
+        //
+        //        $prodEnv = Environment::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'project_id' => $project->id,
+        //            'name' => 'production',
+        //        ]);
+        //
+        //        $stagingEnv = Environment::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'project_id' => $project->id,
+        //            'name' => 'staging',
+        //        ]);
+        //
+        //        // Create services for the project
+        //        Service::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'project_id' => $project->id,
+        //            'environment_id' => $prodEnv->id,
+        //            'name' => 'web',
+        //        ]);
+        //
+        //        Service::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'project_id' => $project->id,
+        //            'environment_id' => $prodEnv->id,
+        //            'name' => 'worker',
+        //        ]);
+        //
+        //        Service::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'project_id' => $project->id,
+        //            'environment_id' => $stagingEnv->id,
+        //            'name' => 'web',
+        //        ]);
+        //
+        //        // Create a server
+        //        Server::factory()->create([
+        //            'workspace_id' => $workspace->id,
+        //            'ssh_key_id' => $sshKey->id,
+        //            'name' => 'server-1',
+        //            'host' => '127.0.0.1',
+        //            'ssh_user' => 'root',
+        //            'port' => 22,
+        //            'cluster_machine_id' => null, // Not provisioned yet
+        //        ]);
     }
 
     private function createSshKey(Workspace $workspace): \App\Models\SshKey

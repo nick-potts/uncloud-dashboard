@@ -17,13 +17,19 @@
             "name": "Workspace"
         },
         {
-            "name": "Server"
+            "name": "Project"
         },
         {
             "name": "SSH Key"
         },
         {
-            "name": "Project"
+            "name": "Provisioning"
+        },
+        {
+            "name": "Server"
+        },
+        {
+            "name": "Environment"
         },
         {
             "name": "Service"
@@ -33,9 +39,86 @@
         }
     ],
     "paths": {
+        "/v1/projects/{project}/environments": {
+            "get": {
+                "operationId": "listEnvironments",
+                "description": "Returns all environments in a project.",
+                "summary": "List environments",
+                "tags": [
+                    "Environment"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "description": "The project ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `EnvironmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EnvironmentResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/environments/{environment}": {
+            "get": {
+                "operationId": "getEnvironment",
+                "description": "Returns a single environment by ID.",
+                "summary": "Get environment",
+                "tags": [
+                    "Environment"
+                ],
+                "parameters": [
+                    {
+                        "name": "environment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The environment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`EnvironmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EnvironmentResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/live/workspaces": {
             "get": {
-                "operationId": "live.workspaces",
+                "operationId": "liveListWorkspaces",
+                "description": "Returns all workspaces across the account.",
+                "summary": "List all workspaces (live)",
                 "tags": [
                     "Live"
                 ],
@@ -58,7 +141,9 @@
         },
         "/v1/live/projects": {
             "get": {
-                "operationId": "live.projects",
+                "operationId": "liveListProjects",
+                "description": "Returns all projects across all workspaces.",
+                "summary": "List all projects (live)",
                 "tags": [
                     "Live"
                 ],
@@ -79,9 +164,36 @@
                 }
             }
         },
+        "/v1/live/environments": {
+            "get": {
+                "operationId": "liveListEnvironments",
+                "description": "Returns all environments across all workspaces.",
+                "summary": "List all environments (live)",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `EnvironmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EnvironmentResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/live/services": {
             "get": {
-                "operationId": "live.services",
+                "operationId": "liveListServices",
+                "description": "Returns all services across all workspaces.",
+                "summary": "List all services (live)",
                 "tags": [
                     "Live"
                 ],
@@ -102,11 +214,136 @@
                 }
             }
         },
-        "/v1/projects": {
-            "post": {
-                "operationId": "projects.store",
+        "/v1/live/ssh-keys": {
+            "get": {
+                "operationId": "liveListSshKeys",
+                "description": "Returns all SSH keys across all workspaces.",
+                "summary": "List all SSH keys (live)",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `SshKeyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SshKeyResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live/provisionings": {
+            "get": {
+                "operationId": "liveListProvisionings",
+                "description": "Returns all provisioning runs across all workspaces.",
+                "summary": "List all provisionings (live)",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProvisioningResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProvisioningResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live/servers": {
+            "get": {
+                "operationId": "liveListServers",
+                "description": "Returns all servers/nodes from all workspace clusters.",
+                "summary": "List all servers (live)",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ServerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ServerResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspace}/projects": {
+            "get": {
+                "operationId": "listProjects",
+                "description": "Returns all projects in a workspace.",
+                "summary": "List projects",
                 "tags": [
                     "Project"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProjectResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProjectResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "createProject",
+                "description": "Creates a new project in a workspace.",
+                "summary": "Create project",
+                "tags": [
+                    "Project"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
                 ],
                 "requestBody": {
                     "content": {
@@ -128,6 +365,9 @@
                             }
                         }
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -136,7 +376,9 @@
         },
         "/v1/projects/{project}": {
             "get": {
-                "operationId": "projects.show",
+                "operationId": "getProject",
+                "description": "Returns a single project by ID.",
+                "summary": "Get project",
                 "tags": [
                     "Project"
                 ],
@@ -168,9 +410,185 @@
                 }
             }
         },
-        "/v1/workspaces/{workspace}/ssh-keys": {
+        "/v1/workspaces/{workspace}/provisionings": {
+            "get": {
+                "operationId": "listProvisionings",
+                "description": "Returns all provisioning runs in a workspace.",
+                "summary": "List provisionings",
+                "tags": [
+                    "Provisioning"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProvisioningResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProvisioningResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
             "post": {
-                "operationId": "workspaces.ssh-keys.store",
+                "operationId": "createProvisioning",
+                "description": "Starts a new server provisioning run.",
+                "summary": "Create provisioning",
+                "tags": [
+                    "Provisioning"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "host": {
+                                        "type": "string"
+                                    },
+                                    "ssh_key_id": {
+                                        "type": "integer"
+                                    },
+                                    "ssh_user": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "host",
+                                    "ssh_key_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProvisioningResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProvisioningResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/provisionings/{provisioning}": {
+            "get": {
+                "operationId": "getProvisioning",
+                "description": "Returns a single provisioning run by ID.",
+                "summary": "Get provisioning",
+                "tags": [
+                    "Provisioning"
+                ],
+                "parameters": [
+                    {
+                        "name": "provisioning",
+                        "in": "path",
+                        "required": true,
+                        "description": "The provisioning ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ProvisioningResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProvisioningResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspace}/ssh-keys": {
+            "get": {
+                "operationId": "listSshKeys",
+                "description": "Returns all SSH keys in a workspace.",
+                "summary": "List SSH keys",
+                "tags": [
+                    "SSH Key"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `SshKeyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SshKeyResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "createSshKey",
+                "description": "Creates a new SSH key in a workspace.",
+                "summary": "Create SSH key",
                 "tags": [
                     "SSH Key"
                 ],
@@ -213,18 +631,22 @@
                         "$ref": "#/components/responses/ValidationException"
                     }
                 }
-            },
+            }
+        },
+        "/v1/ssh-keys/{sshKey}": {
             "get": {
-                "operationId": "workspaces.ssh-keys.index",
+                "operationId": "getSshKey",
+                "description": "Returns a single SSH key by ID.",
+                "summary": "Get SSH key",
                 "tags": [
-                    "Workspace"
+                    "SSH Key"
                 ],
                 "parameters": [
                     {
-                        "name": "workspace",
+                        "name": "sshKey",
                         "in": "path",
                         "required": true,
-                        "description": "The workspace ID",
+                        "description": "The ssh key ID",
                         "schema": {
                             "type": "integer"
                         }
@@ -232,14 +654,11 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Array of `SshKeyResource`",
+                        "description": "`SshKeyResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/SshKeyResource"
-                                    }
+                                    "$ref": "#/components/schemas/SshKeyResource"
                                 }
                             }
                         }
@@ -251,8 +670,10 @@
             }
         },
         "/v1/workspaces/{workspace}/servers": {
-            "post": {
-                "operationId": "workspaces.servers.store",
+            "get": {
+                "operationId": "listServers",
+                "description": "Returns all servers in a workspace cluster.",
+                "summary": "List servers",
                 "tags": [
                     "Server"
                 ],
@@ -267,60 +688,15 @@
                         }
                     }
                 ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ServerCreateRequest"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
-                        "description": "`ServerResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ServerResource"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    }
-                }
-            },
-            "get": {
-                "operationId": "workspaces.servers.index",
-                "tags": [
-                    "Workspace"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Array of `ServerResource`",
+                        "description": "Array of items",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/ServerResource"
+                                        "type": "string"
                                     }
                                 }
                             }
@@ -332,18 +708,20 @@
                 }
             }
         },
-        "/v1/servers/{server}/provisioning": {
+        "/v1/environments/{environment}/services": {
             "get": {
-                "operationId": "servers.provisioning.show",
+                "operationId": "listServices",
+                "description": "Returns all services in an environment.",
+                "summary": "List services",
                 "tags": [
-                    "Server"
+                    "Service"
                 ],
                 "parameters": [
                     {
-                        "name": "server",
+                        "name": "environment",
                         "in": "path",
                         "required": true,
-                        "description": "The server ID",
+                        "description": "The environment ID",
                         "schema": {
                             "type": "integer"
                         }
@@ -351,11 +729,14 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "`ProvisioningResource`",
+                        "description": "Array of `ServiceResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ProvisioningResource"
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ServiceResource"
+                                    }
                                 }
                             }
                         }
@@ -366,43 +747,11 @@
                 }
             }
         },
-        "/v1/servers/{server}/provision": {
+        "/v1/environments/{user}/services": {
             "post": {
-                "operationId": "servers.provision",
-                "tags": [
-                    "Server"
-                ],
-                "parameters": [
-                    {
-                        "name": "server",
-                        "in": "path",
-                        "required": true,
-                        "description": "The server ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`ProvisioningResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProvisioningResource"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/projects/{user}/services": {
-            "post": {
-                "operationId": "projects.services.store",
+                "operationId": "createService",
+                "description": "Creates a new service in an environment.",
+                "summary": "Create service",
                 "tags": [
                     "Service"
                 ],
@@ -447,9 +796,47 @@
                 }
             }
         },
+        "/v1/services/{service}": {
+            "get": {
+                "operationId": "getService",
+                "description": "Returns a single service by ID.",
+                "summary": "Get service",
+                "tags": [
+                    "Service"
+                ],
+                "parameters": [
+                    {
+                        "name": "service",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ServiceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServiceResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/users/me": {
             "get": {
-                "operationId": "users.me",
+                "operationId": "getCurrentUser",
+                "description": "Returns the authenticated user.",
+                "summary": "Get current user",
                 "tags": [
                     "User"
                 ],
@@ -469,7 +856,9 @@
         },
         "/v1/workspaces": {
             "get": {
-                "operationId": "workspaces.index",
+                "operationId": "listWorkspaces",
+                "description": "Returns all workspaces for the authenticated user.",
+                "summary": "List workspaces",
                 "tags": [
                     "Workspace"
                 ],
@@ -486,80 +875,6 @@
                                 }
                             }
                         }
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/projects": {
-            "get": {
-                "operationId": "workspaces.projects.index",
-                "tags": [
-                    "Workspace"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Array of `ProjectResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ProjectResource"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v1/workspaces/{workspace}/services": {
-            "get": {
-                "operationId": "workspaces.services.index",
-                "tags": [
-                    "Workspace"
-                ],
-                "parameters": [
-                    {
-                        "name": "workspace",
-                        "in": "path",
-                        "required": true,
-                        "description": "The workspace ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Array of `ServiceResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ServiceResource"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -613,6 +928,12 @@
                     "id": {
                         "type": "string"
                     },
+                    "workspace_id": {
+                        "type": "string"
+                    },
+                    "project_id": {
+                        "type": "string"
+                    },
                     "name": {
                         "type": "string"
                     },
@@ -633,6 +954,8 @@
                 },
                 "required": [
                     "id",
+                    "workspace_id",
+                    "project_id",
                     "name",
                     "created_at",
                     "updated_at"
@@ -699,14 +1022,33 @@
                 ],
                 "title": "ProjectResource"
             },
+            "ProvisioningCategoryResource": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "output": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "message",
+                    "output"
+                ],
+                "title": "ProvisioningCategoryResource"
+            },
             "ProvisioningResource": {
                 "type": "object",
                 "properties": {
                     "id": {
                         "type": "string"
                     },
-                    "server_id": {
-                        "type": "string"
+                    "workspace": {
+                        "$ref": "#/components/schemas/WorkspaceResource"
                     },
                     "status": {
                         "$ref": "#/components/schemas/ProvisioningStatus"
@@ -725,29 +1067,87 @@
                         ],
                         "format": "date-time"
                     },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
+                    "logs": {
+                        "type": "object",
+                        "properties": {
+                            "connecting": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "verifying": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "installing": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "initializing": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "deploying": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "ready": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvisioningCategoryResource"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "connecting",
+                            "verifying",
+                            "installing",
+                            "initializing",
+                            "deploying",
+                            "ready"
+                        ]
                     }
                 },
                 "required": [
                     "id",
-                    "server_id",
+                    "workspace",
                     "status",
                     "started_at",
                     "completed_at",
-                    "created_at",
-                    "updated_at"
+                    "logs"
                 ],
                 "title": "ProvisioningResource"
             },
@@ -761,118 +1161,44 @@
                 ],
                 "title": "ProvisioningStatus"
             },
-            "ServerCreateRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 255
-                    },
-                    "server_provider_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "Provider-based server fields"
-                    },
-                    "region": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 255
-                    },
-                    "server_type": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 255
-                    },
-                    "host": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Own server fields (required only if not provider-based)",
-                        "maxLength": 255
-                    },
-                    "ssh_user": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 255
-                    },
-                    "port": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "minimum": 1,
-                        "maximum": 65535
-                    },
-                    "ssh_key_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    }
-                },
-                "required": [
-                    "name"
-                ],
-                "title": "ServerCreateRequest"
-            },
             "ServerResource": {
                 "type": "object",
                 "properties": {
                     "id": {
                         "type": "string"
                     },
-                    "workspace_id": {
-                        "type": "string"
-                    },
                     "name": {
                         "type": "string"
                     },
-                    "host": {
-                        "type": "string"
-                    },
-                    "provisioning_status": {
-                        "type": "string"
-                    },
-                    "provisioning_started_at": {
-                        "type": "string"
-                    },
-                    "provisioning_completed_at": {
-                        "type": "string"
-                    },
-                    "created_at": {
+                    "public_ip": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "date-time"
+                        ]
                     },
-                    "updated_at": {
+                    "management_ip": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "date-time"
+                        ]
+                    },
+                    "subnet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
                     }
                 },
                 "required": [
                     "id",
-                    "workspace_id",
                     "name",
-                    "host",
-                    "provisioning_status",
-                    "provisioning_started_at",
-                    "provisioning_completed_at",
-                    "created_at",
-                    "updated_at"
+                    "public_ip",
+                    "management_ip",
+                    "subnet",
+                    "status"
                 ],
                 "title": "ServerResource"
             },
@@ -972,12 +1298,16 @@
                     "id": {
                         "type": "string"
                     },
+                    "workspace_id": {
+                        "type": "integer"
+                    },
                     "name": {
                         "type": "string"
                     }
                 },
                 "required": [
                     "id",
+                    "workspace_id",
                     "name"
                 ],
                 "title": "SshKeyResource"
@@ -1001,6 +1331,12 @@
                         ],
                         "format": "date-time"
                     },
+                    "default_workspace_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "created_at": {
                         "type": [
                             "string",
@@ -1021,6 +1357,7 @@
                     "name",
                     "email",
                     "email_verified_at",
+                    "default_workspace_id",
                     "created_at",
                     "updated_at"
                 ],

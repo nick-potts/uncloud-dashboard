@@ -2,26 +2,22 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\ProvisioningStatus;
-use App\Models\Server;
+use App\Data\Cluster\MachineConfig;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Server */
+/** @mixin MachineConfig */
 class ServerResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         return [
-            'id' => (string) $this->id,
-            'workspace_id' => (string) $this->workspace_id,
+            'id' => $this->id,
             'name' => $this->name,
-            'host' => $this->host,
-            'provisioning_status' => $this->latestProvisioning?->status,
-            'provisioning_started_at' => $this->latestProvisioning?->started_at,
-            'provisioning_completed_at' => $this->latestProvisioning?->completed_at,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'public_ip' => $this->publicIp,
+            'management_ip' => $this->managementIp,
+            'subnet' => $this->subnet,
+            'status' => $this->status,
         ];
     }
 }

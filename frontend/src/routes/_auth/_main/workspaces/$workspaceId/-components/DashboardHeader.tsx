@@ -9,10 +9,13 @@ import WorkspaceSelector from "@/routes/_auth/_main/workspaces/$workspaceId/-com
 type ActiveTab = "projects" | "servers";
 
 const tabConfig = {
-	projects: { newLabel: "New Project", newTo: "/new" },
+	projects: { newLabel: "New Project", newTo: "/workspaces/$workspaceId/projects/new", newSearch: undefined },
 	servers: {
 		newLabel: "New Server",
 		newTo: "/workspaces/$workspaceId/servers",
+        newSearch: {
+            new: true
+        }
 	},
 } as const;
 
@@ -36,7 +39,7 @@ export default function DashboardHeader({
 	workspaceId,
 	activeTab,
 }: DashboardHeaderProps) {
-	const { newLabel, newTo } = tabConfig[activeTab];
+	const { newLabel, newTo, newSearch } = tabConfig[activeTab];
 
 	return (
 		<header className={cn("flex items-center justify-between", className)}>
@@ -72,7 +75,7 @@ export default function DashboardHeader({
 					</Button>
 				</Link>
 				{newTo ? (
-					<Link to={newTo} params={{ workspaceId }}>
+					<Link to={newTo} params={{ workspaceId }} search={newSearch}>
 						<Button className="gap-2">
 							<Plus className="size-4" />
 							{newLabel}

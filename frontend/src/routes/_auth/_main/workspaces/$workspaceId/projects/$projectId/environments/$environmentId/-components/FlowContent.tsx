@@ -63,7 +63,7 @@ export function FlowContent({
 	};
 
 	return (
-		<div style={{ width: "100vw", height: "calc(100vh - 56px)" }}>
+		<div style={{ width: "100vw", height: "100vh" }}>
 			<ReactFlow
                 colorMode={'dark'}
 				key={services.map((s) => s.id).join(",")}
@@ -88,17 +88,17 @@ export function FlowContent({
 				height={1080}
 			>
 				<Background />
-				<Controls style={{
-                    backgroundColor: 'black',
-
-                }} />
+				<Controls style={{ backgroundColor: 'black' }} />
+				{/*<Panel position="top-left">*/}
+				{/*	<div className="flex items-center h-14 px-4 bg-background/80 backdrop-blur-sm border-b border-border/50 rounded-br-lg">*/}
+				{/*	*/}
+				{/*	</div>*/}
+				{/*</Panel>*/}
 				<Panel position="top-right">
-					<div className="p-4 bg-background">
-						<div className="flex items-center justify-between">
-							<Button variant="ghost" size="icon" className="size-9">
-								<Settings className="size-5" />
-							</Button>
-						</div>
+					<div className="flex items-center gap-2 h-14 px-4 bg-background/80 backdrop-blur-sm border-b border-border/50 rounded-bl-lg">
+						<Button variant="ghost" size="icon" className="size-9">
+							<Settings className="size-5" />
+						</Button>
 					</div>
 				</Panel>
 			</ReactFlow>

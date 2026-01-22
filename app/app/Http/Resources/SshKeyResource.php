@@ -13,6 +13,7 @@ class SshKeyResource extends JsonResource
     {
         return [
             'id' => (string) $this->id,
+            'workspace_id' => $this->workspace_id,
             'name' => $this->name,
         ];
     }

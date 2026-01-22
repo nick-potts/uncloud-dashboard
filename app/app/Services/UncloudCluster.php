@@ -26,4 +26,9 @@ class UncloudCluster implements Cluster
     {
         return $this->sdk->deploy($config->services);
     }
+
+    public function nodes(): array
+    {
+        return $this->sdk->machines();
+    }
 }

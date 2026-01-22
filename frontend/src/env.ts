@@ -2,9 +2,7 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 export const env = createEnv({
-	server: {
-		SERVER_URL: z.string().url().optional(),
-	},
+	server: {},
 
 	/**
 	 * The prefix that client-side variables must have. This is enforced both at
@@ -13,7 +11,12 @@ export const env = createEnv({
 	clientPrefix: "VITE_",
 
 	client: {
-		VITE_APP_TITLE: z.string().min(1).optional(),
+		VITE_APP_TITLE: z.string().min(1).default('Uncloud Dashboard'),
+		VITE_SERVER_URL: z.string().url(),
+		VITE_REVERB_APP_KEY: z.string().min(1),
+		VITE_REVERB_HOST: z.string().min(1),
+		VITE_REVERB_PORT: z.coerce.number().default(443),
+		VITE_REVERB_SCHEME: z.enum(["http", "https"]).default("https"),
 	},
 
 	/**

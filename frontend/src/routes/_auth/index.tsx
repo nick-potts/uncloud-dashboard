@@ -1,20 +1,16 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import {
-	selectedWorkspaceQueryOptions,
-	setSelectedWorkspace,
-} from "@/data/workspace-cookie";
+import { getCurrentUserOptions } from "@/api/@tanstack/react-query.gen";
 
 export const Route = createFileRoute("/_auth/")({
 	preload: false,
 	loader: async ({ context: { queryClient, db } }) => {
-		const lastSelectedWorkspaceId = await queryClient.ensureQueryData(
-			selectedWorkspaceQueryOptions(),
-		);
+		const user = await queryClient.ensureQueryData(getCurrentUserOptions());
 
-		if (lastSelectedWorkspaceId) {
+		if (user.default_workspace_id) {
 			throw redirect({
 				to: "/workspaces/$workspaceId",
-				params: { workspaceId: lastSelectedWorkspaceId },
+				params: { workspaceId: user.default_workspace_id.toString() },
+                replace: true,
 			});
 		}
 
@@ -22,15 +18,10 @@ export const Route = createFileRoute("/_auth/")({
 		const workspaces = db.workspaces.toArray;
 
 		if (workspaces.length === 0) {
-			await setSelectedWorkspace(
-				null,
-				queryClient,
-				"_auth/index:no-workspaces",
-			);
-			throw redirect({
-				to: "/new",
-				replace: true,
-			});
+            throw redirect({
+                to: '/workspaces/new',
+                replace: true,
+            })
 		}
 
 		throw redirect({

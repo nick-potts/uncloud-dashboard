@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Contracts\Cluster;
+use App\Http\Resources\WorkspaceResource;
 use App\Services\UncloudCluster;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,9 +14,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Workspace extends Model
 {
-    use HasFactory;
+    use BroadcastsEvents, HasFactory;
 
     protected $hidden = ['api_key'];
+
+    public function broadcastOn(string $event): array
+    {
+        return [new PrivateChannel("workspaces.{$this->id}")];
+    }
+
+    public function broadcastWith(string $event): array
+    {
+        return ['model' => WorkspaceResource::make($this)->resolve()];
+    }
 
     public function cluster(): ?Cluster
     {
@@ -42,14 +55,14 @@ class Workspace extends Model
         return $this->hasMany(Service::class);
     }
 
-    public function servers(): HasMany
-    {
-        return $this->hasMany(Server::class);
-    }
-
     public function sshKeys(): HasMany
     {
         return $this->hasMany(SshKey::class);
+    }
+
+    public function provisionings(): HasMany
+    {
+        return $this->hasMany(Provisioning::class);
     }
 
     public function gitProviders(): HasMany

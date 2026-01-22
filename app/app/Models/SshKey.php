@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
+use App\Http\Resources\SshKeyResource;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SshKey extends Model
 {
-    use HasFactory;
+    use BroadcastsEvents, HasFactory;
+
+    protected $hidden = ['private_key'];
 
     protected function casts(): array
     {
@@ -18,17 +22,18 @@ class SshKey extends Model
         ];
     }
 
-    protected $hidden = [
-        'private_key',
-    ];
+    public function broadcastOn(string $event): array
+    {
+        return [new PrivateChannel("workspaces.{$this->workspace_id}")];
+    }
+
+    public function broadcastWith(string $event): array
+    {
+        return ['model' => SshKeyResource::make($this)->resolve()];
+    }
 
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
-    }
-
-    public function servers(): HasMany
-    {
-        return $this->hasMany(Server::class);
     }
 }

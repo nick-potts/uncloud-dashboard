@@ -12,21 +12,27 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
-import { Route as AuthNewRouteRouteImport } from './routes/_auth/new/route'
-import { Route as AuthNewIndexRouteImport } from './routes/_auth/new/index'
-import { Route as AuthNewTemplateRouteImport } from './routes/_auth/new/template'
-import { Route as AuthNewImageRouteImport } from './routes/_auth/new/image'
-import { Route as AuthNewGitRouteImport } from './routes/_auth/new/git'
-import { Route as AuthNewDatabaseRouteImport } from './routes/_auth/new/database'
+import { Route as AuthMainWorkspacesNewRouteImport } from './routes/_auth/_main/workspaces/new'
 import { Route as AuthMainWorkspacesWorkspaceIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/route'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/route'
 import { Route as AuthMainWorkspacesWorkspaceIdMainRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/route'
 import { Route as AuthMainWorkspacesWorkspaceIdMainIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/index'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/route'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/route'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/route'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/index'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/index'
 import { Route as AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/servers/index'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/template'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewImageRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/image'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewGitRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/git'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/database'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/general'
+import { Route as AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/route'
+import { Route as AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/route'
+import { Route as AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/index'
+import { Route as AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/index'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/route'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/index'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/route'
@@ -53,41 +59,22 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const AuthNewRouteRoute = AuthNewRouteRouteImport.update({
-  id: '/new',
-  path: '/new',
+const AuthMainWorkspacesNewRoute = AuthMainWorkspacesNewRouteImport.update({
+  id: '/_main/workspaces/new',
+  path: '/workspaces/new',
   getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthNewIndexRoute = AuthNewIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthNewRouteRoute,
-} as any)
-const AuthNewTemplateRoute = AuthNewTemplateRouteImport.update({
-  id: '/template',
-  path: '/template',
-  getParentRoute: () => AuthNewRouteRoute,
-} as any)
-const AuthNewImageRoute = AuthNewImageRouteImport.update({
-  id: '/image',
-  path: '/image',
-  getParentRoute: () => AuthNewRouteRoute,
-} as any)
-const AuthNewGitRoute = AuthNewGitRouteImport.update({
-  id: '/git',
-  path: '/git',
-  getParentRoute: () => AuthNewRouteRoute,
-} as any)
-const AuthNewDatabaseRoute = AuthNewDatabaseRouteImport.update({
-  id: '/database',
-  path: '/database',
-  getParentRoute: () => AuthNewRouteRoute,
 } as any)
 const AuthMainWorkspacesWorkspaceIdRouteRoute =
   AuthMainWorkspacesWorkspaceIdRouteRouteImport.update({
     id: '/_main/workspaces/$workspaceId',
     path: '/workspaces/$workspaceId',
     getParentRoute: () => AuthRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsRouteRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsRouteRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdRouteRoute,
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainRouteRoute =
   AuthMainWorkspacesWorkspaceIdMainRouteRouteImport.update({
@@ -100,17 +87,29 @@ const AuthMainWorkspacesWorkspaceIdMainIndexRoute =
     path: '/',
     getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
   } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsRouteRoute,
+  } as any)
 const AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRoute =
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteImport.update({
-    id: '/projects/$projectId',
-    path: '/projects/$projectId',
-    getParentRoute: () => AuthMainWorkspacesWorkspaceIdRouteRoute,
+    id: '/$projectId',
+    path: '/$projectId',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsRouteRoute,
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute =
   AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteImport.update({
     id: '/settings',
     path: '/settings',
     getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute,
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainSettingsIndexRoute =
   AuthMainWorkspacesWorkspaceIdMainSettingsIndexRouteImport.update({
@@ -124,6 +123,30 @@ const AuthMainWorkspacesWorkspaceIdMainServersIndexRoute =
     path: '/servers/',
     getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
   } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRouteImport.update({
+    id: '/template',
+    path: '/template',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewImageRouteImport.update({
+    id: '/image',
+    path: '/image',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewGitRouteImport.update({
+    id: '/git',
+    path: '/git',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRouteImport.update({
+    id: '/database',
+    path: '/database',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute,
+  } as any)
 const AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute =
   AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRouteImport.update({
     id: '/ssh-keys',
@@ -136,6 +159,36 @@ const AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute =
     path: '/general',
     getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute,
   } as any)
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute =
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteImport.update({
+    id: '/servers/$serverId',
+    path: '/servers/$serverId',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute =
+  AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteImport.update(
+    {
+      id: '/provisionings/$provisioningId',
+      path: '/provisionings/$provisioningId',
+      getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+    } as any,
+  )
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute =
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () =>
+      AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute,
+  } as any)
+const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute =
+  AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRouteImport.update(
+    {
+      id: '/',
+      path: '/',
+      getParentRoute: () =>
+        AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute,
+    } as any,
+  )
 const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdRouteRoute =
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdRouteRouteImport.update(
     {
@@ -238,21 +291,27 @@ const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdSer
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
   '/mcp': typeof McpRoute
-  '/new': typeof AuthNewRouteRouteWithChildren
-  '/new/database': typeof AuthNewDatabaseRoute
-  '/new/git': typeof AuthNewGitRoute
-  '/new/image': typeof AuthNewImageRoute
-  '/new/template': typeof AuthNewTemplateRoute
-  '/new/': typeof AuthNewIndexRoute
   '/workspaces/$workspaceId': typeof AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren
+  '/workspaces/new': typeof AuthMainWorkspacesNewRoute
+  '/workspaces/$workspaceId/projects': typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/$projectId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
+  '/workspaces/$workspaceId/projects/new': typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren
   '/workspaces/$workspaceId/': typeof AuthMainWorkspacesWorkspaceIdMainIndexRoute
+  '/workspaces/$workspaceId/provisionings/$provisioningId': typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren
+  '/workspaces/$workspaceId/servers/$serverId': typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren
   '/workspaces/$workspaceId/settings/general': typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute
   '/workspaces/$workspaceId/settings/ssh-keys': typeof AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute
+  '/workspaces/$workspaceId/projects/new/database': typeof AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute
+  '/workspaces/$workspaceId/projects/new/git': typeof AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute
+  '/workspaces/$workspaceId/projects/new/image': typeof AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute
+  '/workspaces/$workspaceId/projects/new/template': typeof AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute
   '/workspaces/$workspaceId/servers/': typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
   '/workspaces/$workspaceId/settings/': typeof AuthMainWorkspacesWorkspaceIdMainSettingsIndexRoute
+  '/workspaces/$workspaceId/projects/new/': typeof AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdRouteRouteWithChildren
+  '/workspaces/$workspaceId/provisionings/$provisioningId/': typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute
+  '/workspaces/$workspaceId/servers/$serverId/': typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsModalRouteRouteWithChildren
@@ -266,17 +325,21 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/': typeof AuthIndexRoute
-  '/new/database': typeof AuthNewDatabaseRoute
-  '/new/git': typeof AuthNewGitRoute
-  '/new/image': typeof AuthNewImageRoute
-  '/new/template': typeof AuthNewTemplateRoute
-  '/new': typeof AuthNewIndexRoute
   '/workspaces/$workspaceId': typeof AuthMainWorkspacesWorkspaceIdMainIndexRoute
+  '/workspaces/new': typeof AuthMainWorkspacesNewRoute
+  '/workspaces/$workspaceId/projects': typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/$projectId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
   '/workspaces/$workspaceId/settings/general': typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute
   '/workspaces/$workspaceId/settings/ssh-keys': typeof AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute
+  '/workspaces/$workspaceId/projects/new/database': typeof AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute
+  '/workspaces/$workspaceId/projects/new/git': typeof AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute
+  '/workspaces/$workspaceId/projects/new/image': typeof AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute
+  '/workspaces/$workspaceId/projects/new/template': typeof AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute
   '/workspaces/$workspaceId/servers': typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
   '/workspaces/$workspaceId/settings': typeof AuthMainWorkspacesWorkspaceIdMainSettingsIndexRoute
+  '/workspaces/$workspaceId/projects/new': typeof AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute
+  '/workspaces/$workspaceId/provisionings/$provisioningId': typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute
+  '/workspaces/$workspaceId/servers/$serverId': typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute
@@ -289,23 +352,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
   '/mcp': typeof McpRoute
-  '/_auth/new': typeof AuthNewRouteRouteWithChildren
   '/_auth/': typeof AuthIndexRoute
-  '/_auth/new/database': typeof AuthNewDatabaseRoute
-  '/_auth/new/git': typeof AuthNewGitRoute
-  '/_auth/new/image': typeof AuthNewImageRoute
-  '/_auth/new/template': typeof AuthNewTemplateRoute
-  '/_auth/new/': typeof AuthNewIndexRoute
   '/_auth/_main/workspaces/$workspaceId': typeof AuthMainWorkspacesWorkspaceIdRouteRouteWithChildren
+  '/_auth/_main/workspaces/new': typeof AuthMainWorkspacesNewRoute
   '/_auth/_main/workspaces/$workspaceId/_main': typeof AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren
+  '/_auth/_main/workspaces/$workspaceId/projects': typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/_main/settings': typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
+  '/_auth/_main/workspaces/$workspaceId/projects/new': typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/_main/': typeof AuthMainWorkspacesWorkspaceIdMainIndexRoute
+  '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId': typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren
+  '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId': typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/_main/settings/general': typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute
   '/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys': typeof AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/new/database': typeof AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/new/git': typeof AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/new/image': typeof AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/new/template': typeof AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute
   '/_auth/_main/workspaces/$workspaceId/_main/servers/': typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
   '/_auth/_main/workspaces/$workspaceId/_main/settings/': typeof AuthMainWorkspacesWorkspaceIdMainSettingsIndexRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/new/': typeof AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdRouteRouteWithChildren
+  '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/': typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute
+  '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/': typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdIndexRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsRouteRouteWithChildren
@@ -322,21 +391,27 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mcp'
-    | '/new'
-    | '/new/database'
-    | '/new/git'
-    | '/new/image'
-    | '/new/template'
-    | '/new/'
     | '/workspaces/$workspaceId'
+    | '/workspaces/new'
+    | '/workspaces/$workspaceId/projects'
     | '/workspaces/$workspaceId/settings'
     | '/workspaces/$workspaceId/projects/$projectId'
+    | '/workspaces/$workspaceId/projects/new'
     | '/workspaces/$workspaceId/'
+    | '/workspaces/$workspaceId/provisionings/$provisioningId'
+    | '/workspaces/$workspaceId/servers/$serverId'
     | '/workspaces/$workspaceId/settings/general'
     | '/workspaces/$workspaceId/settings/ssh-keys'
+    | '/workspaces/$workspaceId/projects/new/database'
+    | '/workspaces/$workspaceId/projects/new/git'
+    | '/workspaces/$workspaceId/projects/new/image'
+    | '/workspaces/$workspaceId/projects/new/template'
     | '/workspaces/$workspaceId/servers/'
     | '/workspaces/$workspaceId/settings/'
+    | '/workspaces/$workspaceId/projects/new/'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId'
+    | '/workspaces/$workspaceId/provisionings/$provisioningId/'
+    | '/workspaces/$workspaceId/servers/$serverId/'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments'
@@ -350,17 +425,21 @@ export interface FileRouteTypes {
   to:
     | '/mcp'
     | '/'
-    | '/new/database'
-    | '/new/git'
-    | '/new/image'
-    | '/new/template'
-    | '/new'
     | '/workspaces/$workspaceId'
+    | '/workspaces/new'
+    | '/workspaces/$workspaceId/projects'
     | '/workspaces/$workspaceId/projects/$projectId'
     | '/workspaces/$workspaceId/settings/general'
     | '/workspaces/$workspaceId/settings/ssh-keys'
+    | '/workspaces/$workspaceId/projects/new/database'
+    | '/workspaces/$workspaceId/projects/new/git'
+    | '/workspaces/$workspaceId/projects/new/image'
+    | '/workspaces/$workspaceId/projects/new/template'
     | '/workspaces/$workspaceId/servers'
     | '/workspaces/$workspaceId/settings'
+    | '/workspaces/$workspaceId/projects/new'
+    | '/workspaces/$workspaceId/provisionings/$provisioningId'
+    | '/workspaces/$workspaceId/servers/$serverId'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings'
@@ -372,23 +451,29 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_auth'
     | '/mcp'
-    | '/_auth/new'
     | '/_auth/'
-    | '/_auth/new/database'
-    | '/_auth/new/git'
-    | '/_auth/new/image'
-    | '/_auth/new/template'
-    | '/_auth/new/'
     | '/_auth/_main/workspaces/$workspaceId'
+    | '/_auth/_main/workspaces/new'
     | '/_auth/_main/workspaces/$workspaceId/_main'
+    | '/_auth/_main/workspaces/$workspaceId/projects'
     | '/_auth/_main/workspaces/$workspaceId/_main/settings'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new'
     | '/_auth/_main/workspaces/$workspaceId/_main/'
+    | '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId'
+    | '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId'
     | '/_auth/_main/workspaces/$workspaceId/_main/settings/general'
     | '/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new/database'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new/git'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new/image'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new/template'
     | '/_auth/_main/workspaces/$workspaceId/_main/servers/'
     | '/_auth/_main/workspaces/$workspaceId/_main/settings/'
+    | '/_auth/_main/workspaces/$workspaceId/projects/new/'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId'
+    | '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/'
+    | '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments'
@@ -429,47 +514,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/_auth/new': {
-      id: '/_auth/new'
-      path: '/new'
-      fullPath: '/new'
-      preLoaderRoute: typeof AuthNewRouteRouteImport
+    '/_auth/_main/workspaces/new': {
+      id: '/_auth/_main/workspaces/new'
+      path: '/workspaces/new'
+      fullPath: '/workspaces/new'
+      preLoaderRoute: typeof AuthMainWorkspacesNewRouteImport
       parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/new/': {
-      id: '/_auth/new/'
-      path: '/'
-      fullPath: '/new/'
-      preLoaderRoute: typeof AuthNewIndexRouteImport
-      parentRoute: typeof AuthNewRouteRoute
-    }
-    '/_auth/new/template': {
-      id: '/_auth/new/template'
-      path: '/template'
-      fullPath: '/new/template'
-      preLoaderRoute: typeof AuthNewTemplateRouteImport
-      parentRoute: typeof AuthNewRouteRoute
-    }
-    '/_auth/new/image': {
-      id: '/_auth/new/image'
-      path: '/image'
-      fullPath: '/new/image'
-      preLoaderRoute: typeof AuthNewImageRouteImport
-      parentRoute: typeof AuthNewRouteRoute
-    }
-    '/_auth/new/git': {
-      id: '/_auth/new/git'
-      path: '/git'
-      fullPath: '/new/git'
-      preLoaderRoute: typeof AuthNewGitRouteImport
-      parentRoute: typeof AuthNewRouteRoute
-    }
-    '/_auth/new/database': {
-      id: '/_auth/new/database'
-      path: '/database'
-      fullPath: '/new/database'
-      preLoaderRoute: typeof AuthNewDatabaseRouteImport
-      parentRoute: typeof AuthNewRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId': {
       id: '/_auth/_main/workspaces/$workspaceId'
@@ -477,6 +527,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdRouteRouteImport
       parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/projects': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects'
+      path: '/projects'
+      fullPath: '/workspaces/$workspaceId/projects'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/_main': {
       id: '/_auth/_main/workspaces/$workspaceId/_main'
@@ -492,12 +549,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainIndexRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
     }
+    '/_auth/_main/workspaces/$workspaceId/projects/new': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new'
+      path: '/new'
+      fullPath: '/workspaces/$workspaceId/projects/new'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRoute
+    }
     '/_auth/_main/workspaces/$workspaceId/projects/$projectId': {
       id: '/_auth/_main/workspaces/$workspaceId/projects/$projectId'
-      path: '/projects/$projectId'
+      path: '/$projectId'
       fullPath: '/workspaces/$workspaceId/projects/$projectId'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteImport
-      parentRoute: typeof AuthMainWorkspacesWorkspaceIdRouteRoute
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/_main/settings': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/settings'
@@ -505,6 +569,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/settings'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/projects/new/': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new/'
+      path: '/'
+      fullPath: '/workspaces/$workspaceId/projects/new/'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewIndexRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/_main/settings/': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/settings/'
@@ -520,6 +591,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
     }
+    '/_auth/_main/workspaces/$workspaceId/projects/new/template': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new/template'
+      path: '/template'
+      fullPath: '/workspaces/$workspaceId/projects/new/template'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/projects/new/image': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new/image'
+      path: '/image'
+      fullPath: '/workspaces/$workspaceId/projects/new/image'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewImageRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/projects/new/git': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new/git'
+      path: '/git'
+      fullPath: '/workspaces/$workspaceId/projects/new/git'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewGitRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/projects/new/database': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/new/database'
+      path: '/database'
+      fullPath: '/workspaces/$workspaceId/projects/new/database'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute
+    }
     '/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys'
       path: '/ssh-keys'
@@ -533,6 +632,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/settings/general'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId': {
+      id: '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId'
+      path: '/servers/$serverId'
+      fullPath: '/workspaces/$workspaceId/servers/$serverId'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId': {
+      id: '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId'
+      path: '/provisionings/$provisioningId'
+      fullPath: '/workspaces/$workspaceId/provisionings/$provisioningId'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/': {
+      id: '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId/'
+      path: '/'
+      fullPath: '/workspaces/$workspaceId/servers/$serverId/'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute
+    }
+    '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/': {
+      id: '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId/'
+      path: '/'
+      fullPath: '/workspaces/$workspaceId/provisionings/$provisioningId/'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId': {
       id: '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId'
@@ -614,26 +741,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthNewRouteRouteChildren {
-  AuthNewDatabaseRoute: typeof AuthNewDatabaseRoute
-  AuthNewGitRoute: typeof AuthNewGitRoute
-  AuthNewImageRoute: typeof AuthNewImageRoute
-  AuthNewTemplateRoute: typeof AuthNewTemplateRoute
-  AuthNewIndexRoute: typeof AuthNewIndexRoute
-}
-
-const AuthNewRouteRouteChildren: AuthNewRouteRouteChildren = {
-  AuthNewDatabaseRoute: AuthNewDatabaseRoute,
-  AuthNewGitRoute: AuthNewGitRoute,
-  AuthNewImageRoute: AuthNewImageRoute,
-  AuthNewTemplateRoute: AuthNewTemplateRoute,
-  AuthNewIndexRoute: AuthNewIndexRoute,
-}
-
-const AuthNewRouteRouteWithChildren = AuthNewRouteRoute._addFileChildren(
-  AuthNewRouteRouteChildren,
-)
-
 interface AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteChildren {
   AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute
   AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute
@@ -655,9 +762,41 @@ const AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren =
     AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteChildren,
   )
 
+interface AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute
+}
+
+const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute:
+      AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdIndexRoute,
+  }
+
+const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteChildren,
+  )
+
+interface AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
+}
+
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute,
+  }
+
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren,
+  )
+
 interface AuthMainWorkspacesWorkspaceIdMainRouteRouteChildren {
   AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   AuthMainWorkspacesWorkspaceIdMainIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainIndexRoute
+  AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren
   AuthMainWorkspacesWorkspaceIdMainServersIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
 }
 
@@ -667,6 +806,10 @@ const AuthMainWorkspacesWorkspaceIdMainRouteRouteChildren: AuthMainWorkspacesWor
       AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren,
     AuthMainWorkspacesWorkspaceIdMainIndexRoute:
       AuthMainWorkspacesWorkspaceIdMainIndexRoute,
+    AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute:
+      AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren,
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren,
     AuthMainWorkspacesWorkspaceIdMainServersIndexRoute:
       AuthMainWorkspacesWorkspaceIdMainServersIndexRoute,
   }
@@ -769,17 +912,62 @@ const AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren =
     AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteChildren,
   )
 
+interface AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute
+  AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute
+  AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute
+  AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute
+  AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute
+}
+
+const AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteChildren: AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewDatabaseRoute,
+    AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewGitRoute,
+    AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewImageRoute,
+    AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute,
+    AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute,
+  }
+
+const AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteChildren,
+  )
+
+interface AuthMainWorkspacesWorkspaceIdProjectsRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
+  AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren
+}
+
+const AuthMainWorkspacesWorkspaceIdProjectsRouteRouteChildren: AuthMainWorkspacesWorkspaceIdProjectsRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren,
+    AuthMainWorkspacesWorkspaceIdProjectsNewRouteRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren,
+  }
+
+const AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdProjectsRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdProjectsRouteRouteChildren,
+  )
+
 interface AuthMainWorkspacesWorkspaceIdRouteRouteChildren {
   AuthMainWorkspacesWorkspaceIdMainRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren
-  AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
+  AuthMainWorkspacesWorkspaceIdProjectsRouteRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
 }
 
 const AuthMainWorkspacesWorkspaceIdRouteRouteChildren: AuthMainWorkspacesWorkspaceIdRouteRouteChildren =
   {
     AuthMainWorkspacesWorkspaceIdMainRouteRoute:
       AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren,
-    AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRoute:
-      AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren,
+    AuthMainWorkspacesWorkspaceIdProjectsRouteRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren,
   }
 
 const AuthMainWorkspacesWorkspaceIdRouteRouteWithChildren =
@@ -788,16 +976,16 @@ const AuthMainWorkspacesWorkspaceIdRouteRouteWithChildren =
   )
 
 interface AuthRouteRouteChildren {
-  AuthNewRouteRoute: typeof AuthNewRouteRouteWithChildren
   AuthIndexRoute: typeof AuthIndexRoute
   AuthMainWorkspacesWorkspaceIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdRouteRouteWithChildren
+  AuthMainWorkspacesNewRoute: typeof AuthMainWorkspacesNewRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthNewRouteRoute: AuthNewRouteRouteWithChildren,
   AuthIndexRoute: AuthIndexRoute,
   AuthMainWorkspacesWorkspaceIdRouteRoute:
     AuthMainWorkspacesWorkspaceIdRouteRouteWithChildren,
+  AuthMainWorkspacesNewRoute: AuthMainWorkspacesNewRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(

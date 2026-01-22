@@ -137,7 +137,7 @@ function NumberField({
 	);
 }
 
-function SelectField<T extends string>({
+function SelectField<T extends string|number>({
 	label,
 	options,
 	placeholder,
@@ -192,6 +192,10 @@ function SubmitButton({ children }: { children: ReactNode }) {
 					type="submit"
 					disabled={validating || submitting}
 					className="w-full"
+                    onClick={(e) => {
+                        e.preventDefault()
+                        return form.handleSubmit();
+                    }}
 				>
 					{submitting
 						? "Submitting..."
@@ -204,7 +208,7 @@ function SubmitButton({ children }: { children: ReactNode }) {
 	);
 }
 
-export const { useAppForm } = createFormHook({
+export const { useAppForm, withForm } = createFormHook({
 	fieldContext,
 	formContext,
 	fieldComponents: {
