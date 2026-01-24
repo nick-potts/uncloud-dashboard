@@ -22,7 +22,7 @@ Route::prefix('/api/v1')
         // Workspaces
         Route::apiResource('workspaces', WorkspaceController::class)->only(['index']);
         Route::apiResource('workspaces.projects', ProjectController::class)->only(['index', 'store', 'show'])->shallow();
-        Route::apiResource('workspaces.ssh-keys', SshKeyController::class)->only(['index', 'store', 'show'])->shallow();
+        Route::apiResource('workspaces.ssh-keys', SshKeyController::class)->only(['index', 'store', 'show', 'destroy'])->shallow();
         Route::apiResource('workspaces.provisionings', ProvisioningController::class)->only(['index', 'store', 'show'])->shallow();
         Route::apiResource('workspaces.servers', ServerController::class)->only(['index']);
 

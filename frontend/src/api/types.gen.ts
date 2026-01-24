@@ -704,6 +704,41 @@ export type GetSshKeyResponses = {
 
 export type GetSshKeyResponse = GetSshKeyResponses[keyof GetSshKeyResponses];
 
+export type DeleteSshKeyData = {
+    body?: never;
+    path: {
+        /**
+         * The ssh key ID
+         */
+        sshKey: number;
+    };
+    query?: never;
+    url: '/v1/ssh-keys/{sshKey}';
+};
+
+export type DeleteSshKeyErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+};
+
+export type DeleteSshKeyError = DeleteSshKeyErrors[keyof DeleteSshKeyErrors];
+
+export type DeleteSshKeyResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteSshKeyResponse = DeleteSshKeyResponses[keyof DeleteSshKeyResponses];
+
 export type ListServersData = {
     body?: never;
     path: {

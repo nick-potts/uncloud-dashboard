@@ -125,17 +125,20 @@ func (c *Client) AddMachine(ctx context.Context, req *models.AddMachineRequest) 
 }
 
 // CleanupExitedContainers removes exited containers for the specified service.
+// Returns the number of currently running containers for the service.
 // This is useful when deploying a service that replaces itself (e.g., uncloud-api),
 // where the old container gets killed before it can clean up after itself.
-func (c *Client) CleanupExitedContainers(ctx context.Context, serviceName string) error {
+func (c *Client) CleanupExitedContainers(ctx context.Context, serviceName string) (int, error) {
 	svc, err := c.client.InspectService(ctx, serviceName)
 	if err != nil {
-		return fmt.Errorf("inspect service: %w", err)
+		return 0, fmt.Errorf("inspect service: %w", err)
 	}
 
+	running := 0
 	for _, mc := range svc.Containers {
 		state := mc.Container.State
 		if state == nil || state.Running || state.Paused {
+			running++
 			continue
 		}
 
@@ -143,11 +146,11 @@ func (c *Client) CleanupExitedContainers(ctx context.Context, serviceName string
 		if err := c.client.RemoveContainer(ctx, svc.ID, mc.Container.ID, container.RemoveOptions{
 			RemoveVolumes: true,
 		}); err != nil {
-			return fmt.Errorf("remove container %s: %w", mc.Container.ID, err)
+			return running, fmt.Errorf("remove container %s: %w", mc.Container.ID, err)
 		}
 	}
 
-	return nil
+	return running, nil
 }
 
 // ListServices returns all services in the cluster.

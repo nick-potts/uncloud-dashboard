@@ -20,6 +20,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
 	Dialog,
 	DialogContent,
@@ -52,8 +53,9 @@ export const Route = createFileRoute(
 
 function SshKeysPage() {
 	const { workspaceId } = Route.useParams();
-	const { queryClient } = Route.useRouteContext();
+	const { queryClient, db } = Route.useRouteContext();
 	const [dialogOpen, setDialogOpen] = useState(false);
+	const [keyToDelete, setKeyToDelete] = useState<SshKeyResource | null>(null);
 
 	const { data: sshKeys } = useSuspenseQuery(
 		listSshKeysOptions({
@@ -62,6 +64,13 @@ function SshKeysPage() {
 	);
 
 	const createMutation = useMutation(createSshKeyMutation());
+
+	const handleDelete = () => {
+		if (!keyToDelete) return;
+		// Optimistic delete - item removed immediately, rolls back on error
+		db.sshKeys.delete(keyToDelete.id);
+		setKeyToDelete(null);
+	};
 
 	const form = useAppForm({
 		defaultValues: {
@@ -149,9 +158,7 @@ function SshKeysPage() {
 											<Button
 												variant="ghost"
 												size="icon-sm"
-												onClick={() => {
-													// TODO: Implement delete
-												}}
+												onClick={() => setKeyToDelete(key)}
 											>
 												<Trash2Icon className="size-4" />
 											</Button>
@@ -218,6 +225,15 @@ function SshKeysPage() {
 					</DialogContent>
 				</form>
 			</Dialog>
+
+			<ConfirmDeleteDialog
+				open={keyToDelete !== null}
+				onOpenChange={(open) => !open && setKeyToDelete(null)}
+				onConfirm={handleDelete}
+				title="Delete SSH Key"
+				description="This action cannot be undone. This will permanently delete the SSH key and remove it from your workspace."
+				confirmPhrase={keyToDelete?.name ?? ""}
+			/>
 		</div>
 	);
 }

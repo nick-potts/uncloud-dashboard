@@ -53,4 +53,17 @@ class SshKeyController extends Controller
     {
         return SshKeyResource::make($sshKey);
     }
+
+    /**
+     * Delete SSH key
+     *
+     * Deletes an SSH key by ID.
+     */
+    #[Endpoint(operationId: 'deleteSshKey')]
+    public function destroy(SshKey $sshKey): \Illuminate\Http\Response
+    {
+        $sshKey->delete();
+
+        return response()->noContent();
+    }
 }

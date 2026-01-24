@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateProvisioningData, CreateProvisioningErrors, CreateProvisioningResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSshKeyData, CreateSshKeyErrors, CreateSshKeyResponses, GetCurrentUserData, GetCurrentUserResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetProvisioningData, GetProvisioningErrors, GetProvisioningResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSshKeyData, GetSshKeyErrors, GetSshKeyResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProvisioningsData, ListProvisioningsErrors, ListProvisioningsResponses, ListServersData, ListServersErrors, ListServersResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSshKeysData, ListSshKeysErrors, ListSshKeysResponses, ListWorkspacesData, ListWorkspacesResponses, LiveListEnvironmentsData, LiveListEnvironmentsResponses, LiveListProjectsData, LiveListProjectsResponses, LiveListProvisioningsData, LiveListProvisioningsResponses, LiveListServersData, LiveListServersResponses, LiveListServicesData, LiveListServicesResponses, LiveListSshKeysData, LiveListSshKeysResponses, LiveListWorkspacesData, LiveListWorkspacesResponses } from './types.gen';
+import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateProvisioningData, CreateProvisioningErrors, CreateProvisioningResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSshKeyData, CreateSshKeyErrors, CreateSshKeyResponses, DeleteSshKeyData, DeleteSshKeyErrors, DeleteSshKeyResponses, GetCurrentUserData, GetCurrentUserResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetProvisioningData, GetProvisioningErrors, GetProvisioningResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSshKeyData, GetSshKeyErrors, GetSshKeyResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProvisioningsData, ListProvisioningsErrors, ListProvisioningsResponses, ListServersData, ListServersErrors, ListServersResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSshKeysData, ListSshKeysErrors, ListSshKeysResponses, ListWorkspacesData, ListWorkspacesResponses, LiveListEnvironmentsData, LiveListEnvironmentsResponses, LiveListProjectsData, LiveListProjectsResponses, LiveListProvisioningsData, LiveListProvisioningsResponses, LiveListServersData, LiveListServersResponses, LiveListServicesData, LiveListServicesResponses, LiveListSshKeysData, LiveListSshKeysResponses, LiveListWorkspacesData, LiveListWorkspacesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -164,6 +164,13 @@ export const createSshKey = <ThrowOnError extends boolean = false>(options: Opti
  * Returns a single SSH key by ID.
  */
 export const getSshKey = <ThrowOnError extends boolean = false>(options: Options<GetSshKeyData, ThrowOnError>) => (options.client ?? client).get<GetSshKeyResponses, GetSshKeyErrors, ThrowOnError>({ url: '/v1/ssh-keys/{sshKey}', ...options });
+
+/**
+ * Delete SSH key
+ *
+ * Deletes an SSH key by ID.
+ */
+export const deleteSshKey = <ThrowOnError extends boolean = false>(options: Options<DeleteSshKeyData, ThrowOnError>) => (options.client ?? client).delete<DeleteSshKeyResponses, DeleteSshKeyErrors, ThrowOnError>({ url: '/v1/ssh-keys/{sshKey}', ...options });
 
 /**
  * List servers

@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createProject, createProvisioning, createService, createSshKey, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options } from '../sdk.gen';
-import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse } from '../types.gen';
+import { createProject, createProvisioning, createService, createSshKey, deleteSshKey, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options } from '../sdk.gen';
+import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, DeleteSshKeyData, DeleteSshKeyError, DeleteSshKeyResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -366,6 +366,25 @@ export const createSshKeyMutation = (options?: Partial<Options<CreateSshKeyData>
     const mutationOptions: UseMutationOptions<CreateSshKeyResponse, CreateSshKeyError, Options<CreateSshKeyData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createSshKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete SSH key
+ *
+ * Deletes an SSH key by ID.
+ */
+export const deleteSshKeyMutation = (options?: Partial<Options<DeleteSshKeyData>>): UseMutationOptions<DeleteSshKeyResponse, DeleteSshKeyError, Options<DeleteSshKeyData>> => {
+    const mutationOptions: UseMutationOptions<DeleteSshKeyResponse, DeleteSshKeyError, Options<DeleteSshKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteSshKey({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

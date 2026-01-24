@@ -4,6 +4,7 @@ go 1.25.5
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.34.1
+	github.com/docker/docker v28.5.0+incompatible
 	github.com/go-chi/chi/v5 v5.2.3
 	github.com/psviderski/uncloud v0.16.0
 	github.com/stretchr/testify v1.11.1
@@ -69,7 +70,6 @@ require (
 	github.com/docker/cli v28.5.0+incompatible // indirect
 	github.com/docker/compose/v2 v2.40.0 // indirect
 	github.com/docker/distribution v2.8.3+incompatible // indirect
-	github.com/docker/docker v28.5.0+incompatible // indirect
 	github.com/docker/docker-credential-helpers v0.9.3 // indirect
 	github.com/docker/go-connections v0.6.0 // indirect
 	github.com/docker/go-events v0.0.0-20190806004212-e31b211e4f1c // indirect

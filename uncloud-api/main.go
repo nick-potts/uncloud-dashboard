@@ -59,12 +59,32 @@ func main() {
 	// Clean up exited containers from previous deploys of this service.
 	// This handles the case where uncloud-api deploys itself and gets killed
 	// before it can remove its old container.
+	// Run periodically for 5 minutes to catch containers that exit after startup.
+	// NOTE: Early exit when running=1 only works for single-replica deploys.
 	if cfg.ServiceName != "" {
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		if err := c.CleanupExitedContainers(ctx, cfg.ServiceName); err != nil {
-			log.Printf("Warning: failed to cleanup exited containers: %v", err)
-		}
-		cancel()
+		go func() {
+			ticker := time.NewTicker(10 * time.Second)
+			defer ticker.Stop()
+			timeout := time.After(5 * time.Minute)
+
+			for {
+				select {
+				case <-ticker.C:
+					ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+					running, err := c.CleanupExitedContainers(ctx, cfg.ServiceName)
+					cancel()
+					if err != nil {
+						log.Printf("Warning: failed to cleanup exited containers: %v", err)
+						continue
+					}
+					if running == 1 {
+						return
+					}
+				case <-timeout:
+					return
+				}
+			}
+		}()
 	}
 
 	httpapi.RegisterRoutes(api, c)
