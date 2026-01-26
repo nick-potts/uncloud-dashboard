@@ -10,22 +10,28 @@ use App\Models\Workspace;
 
 class ProvisionWorkspaceAction
 {
-    public function __invoke(Workspace $workspace, string $host, SshKey $sshKey, string $sshUser = 'root'): Provisioning
+    public function __invoke(string $id, Workspace $workspace, string $host, SshKey $sshKey, string $sshUser = 'root'): Provisioning
     {
+        if (Provisioning::query()->where('id', $id)->exists()) {
+            throw new \InvalidArgumentException('Provisioning already exists.');
+        }
+
         $provisioning = $workspace->provisionings()->create([
+            'id' => $id,
             'status' => ProvisioningStatus::Pending,
         ]);
 
-        if ($workspace->cluster()) {
-            // TODO: add server
-        } else {
-            InitClusterJob::dispatch(
-                $provisioning,
-                $host,
-                $sshKey->private_key,
-                $sshUser,
-            );
-        }
+        //        if ($workspace->cluster()) {
+        // TODO: add server
+        //        } else {
+        // TODO: make the init cancel auto if its alreayd in progress.
+        InitClusterJob::dispatch(
+            $provisioning,
+            $host,
+            $sshKey->private_key,
+            $sshUser,
+        );
+        //        }
 
         return $provisioning;
     }

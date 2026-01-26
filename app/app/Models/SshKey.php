@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Http\Resources\SshKeyResource;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SshKey extends Model
 {
-    use BroadcastsEvents, HasFactory;
+    use BroadcastsEvents, HasFactory, HasUuids;
 
     protected $hidden = ['private_key'];
 

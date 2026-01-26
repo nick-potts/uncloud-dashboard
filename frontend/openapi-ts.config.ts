@@ -10,7 +10,7 @@ export default defineConfig({
     "@tanstack/react-query",
     {
       name: "@hey-api/sdk",
-      validator: false,
+      validator: true,
     },
   ],
 });

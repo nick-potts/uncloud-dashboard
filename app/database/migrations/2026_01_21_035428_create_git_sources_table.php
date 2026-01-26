@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('git_sources', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->foreignId('git_provider_id')->constrained()->cascadeOnDelete();
             $table->string('repo'); // owner/repo
             $table->string('branch');

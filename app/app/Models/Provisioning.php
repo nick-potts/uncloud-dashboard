@@ -6,6 +6,7 @@ use App\Enums\ProvisioningStatus;
 use App\Http\Resources\ProvisioningResource;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Provisioning extends Model
 {
-    use BroadcastsEvents, HasFactory;
+    use BroadcastsEvents, HasFactory, HasUuids;
 
     protected function casts(): array
     {

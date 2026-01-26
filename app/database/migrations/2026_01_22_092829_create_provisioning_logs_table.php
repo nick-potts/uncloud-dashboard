@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('provisioning_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('provisioning_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('provisioning_id')->constrained()->cascadeOnDelete();
             $table->string('category');
             $table->text('message');
             $table->boolean('is_output')->default(false);

@@ -2,8 +2,6 @@ package client
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"net/netip"
 
@@ -12,17 +10,14 @@ import (
 	"github.com/psviderski/uncloud/pkg/api"
 	uncloudclient "github.com/psviderski/uncloud/pkg/client"
 	"github.com/psviderski/uncloud/pkg/client/connector"
-	"google.golang.org/grpc"
-	"google.golang.org/protobuf/encoding/protojson"
+	adoptClient "github.com/psviderski/uncloud/pkg/client/ployz"
 
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/models"
-	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/pb"
 )
 
 // Client wraps the uncloud client for HTTP API use.
 type Client struct {
-	client      *uncloudclient.Client
-	clusterConn *grpc.ClientConn
+	client *uncloudclient.Client
 }
 
 // New creates a new client connected via Unix socket.
@@ -41,26 +36,16 @@ func NewTCP(address string) (*Client, error) {
 }
 
 func newWithConnector(conn uncloudclient.Connector) (*Client, error) {
-	clusterConn, err := conn.Connect(context.Background())
-	if err != nil {
-		return nil, fmt.Errorf("connect to uncloud cluster: %w", err)
-	}
-
 	c, err := uncloudclient.New(context.Background(), conn)
 	if err != nil {
-		clusterConn.Close()
 		return nil, fmt.Errorf("connect to uncloud daemon: %w", err)
 	}
-
-	return &Client{
-		client:      c,
-		clusterConn: clusterConn,
-	}, nil
+	return &Client{client: c}, nil
 }
 
 // Close closes the client connection.
 func (c *Client) Close() error {
-	return errors.Join(c.client.Close(), c.clusterConn.Close())
+	return c.client.Close()
 }
 
 // Ping checks if the daemon is reachable.
@@ -86,42 +71,20 @@ func (c *Client) Deploy(ctx context.Context, req *models.DeployRequest) (*models
 	return c.ListServices(ctx)
 }
 
-// AddMachine registers a machine in the cluster.
-func (c *Client) AddMachine(ctx context.Context, req *models.AddMachineRequest) (*models.AddMachineResponse, error) {
-	jsonData, err := json.Marshal(req)
-	if err != nil {
-		return nil, fmt.Errorf("marshal request: %w", err)
+// ProvisionMachine orchestrates adding a new machine to the cluster using the typed AdoptMachine API.
+func (c *Client) ProvisionMachine(ctx context.Context, req *models.ProvisionMachineRequest) error {
+	if err := adoptClient.AddMachine(ctx, adoptClient.AddOptions{
+		Destination: req.Host,
+		Name:        req.Name,
+		PublicIP:    req.PublicIP,
+		SSHKey:      req.SSHKey,
+	}); err != nil {
+		return fmt.Errorf("provision machine: %w", err)
 	}
 
-	request, err := pb.NewAddMachineRequest()
-	if err != nil {
-		return nil, err
-	}
+	// deploy uncloud-api
 
-	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(jsonData, request); err != nil {
-		return nil, fmt.Errorf("parse add machine request: %w", err)
-	}
-
-	response, err := pb.NewAddMachineResponse()
-	if err != nil {
-		return nil, err
-	}
-
-	if err := c.clusterConn.Invoke(ctx, "/api.Cluster/AddMachine", request, response); err != nil {
-		return nil, err
-	}
-
-	encoded, err := protojson.Marshal(response)
-	if err != nil {
-		return nil, fmt.Errorf("marshal add machine response: %w", err)
-	}
-
-	var resp models.AddMachineResponse
-	if err := json.Unmarshal(encoded, &resp); err != nil {
-		return nil, fmt.Errorf("unmarshal response: %w", err)
-	}
-
-	return &resp, nil
+	return nil
 }
 
 // CleanupExitedContainers removes exited containers for the specified service.

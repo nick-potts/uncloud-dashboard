@@ -9,12 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ssh_keys', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->text('public_key');
             $table->text('private_key');
             $table->timestamps();
+
+            $table->unique(['workspace_id', 'name']);
         });
     }
 

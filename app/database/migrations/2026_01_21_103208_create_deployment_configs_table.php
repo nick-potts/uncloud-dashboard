@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('deployment_configs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('service_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('service_id')->constrained()->cascadeOnDelete();
             $table->json('config');
             $table->unsignedInteger('schema_version')->default(1);
             $table->string('status');

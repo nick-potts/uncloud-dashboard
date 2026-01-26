@@ -3,24 +3,6 @@
 import { z } from 'zod';
 
 /**
- * Environment
- */
-export const zEnvironment = z.object({
-    id: z.int(),
-    workspace_id: z.int(),
-    project_id: z.int(),
-    name: z.string(),
-    created_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ]),
-    updated_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ])
-});
-
-/**
  * EnvironmentResource
  */
 export const zEnvironmentResource = z.object({
@@ -42,8 +24,33 @@ export const zEnvironmentResource = z.object({
  * ProjectCreateRequest
  */
 export const zProjectCreateRequest = z.object({
-    workspace_id: z.optional(z.string()),
-    name: z.optional(z.string().max(255))
+    maybe_name: z.optional(z.string().min(3).max(255)),
+    id: z.uuid(),
+    default_environment_id: z.uuid()
+});
+
+/**
+ * ProjectResource
+ */
+export const zProjectResource = z.object({
+    id: z.string(),
+    workspace_id: z.string(),
+    default_environment_id: z.union([
+        z.string(),
+        z.null()
+    ]),
+    name: z.string(),
+    services_count: z.int(),
+    environments_count: z.int(),
+    default_environment: z.optional(zEnvironmentResource),
+    created_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    updated_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ])
 });
 
 /**
@@ -63,6 +70,53 @@ export const zProvisioningStatus = z.enum([
     'completed',
     'failed'
 ]);
+
+/**
+ * ProvisioningResource
+ */
+export const zProvisioningResource = z.object({
+    id: z.string(),
+    workspace_id: z.string(),
+    status: zProvisioningStatus,
+    started_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    completed_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    error_message: z.union([
+        z.string(),
+        z.null()
+    ]),
+    logs: z.object({
+        connecting: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ]),
+        verifying: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ]),
+        installing: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ]),
+        initializing: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ]),
+        deploying: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ]),
+        ready: z.union([
+            zProvisioningCategoryResource,
+            z.null()
+        ])
+    })
+});
 
 /**
  * ServerResource
@@ -118,9 +172,9 @@ export const zServiceResource = z.object({
  * SshKeyCreateRequest
  */
 export const zSshKeyCreateRequest = z.object({
-    name: z.string().max(255),
-    private_key: z.string(),
-    public_key: z.string()
+    name: z.string().min(1).max(255),
+    private_key: z.string().min(100),
+    public_key: z.string().min(50)
 });
 
 /**
@@ -128,7 +182,7 @@ export const zSshKeyCreateRequest = z.object({
  */
 export const zSshKeyResource = z.object({
     id: z.string(),
-    workspace_id: z.int(),
+    workspace_id: z.string(),
     name: z.string()
 });
 
@@ -144,7 +198,7 @@ export const zUserResource = z.object({
         z.null()
     ]),
     default_workspace_id: z.union([
-        z.int(),
+        z.string(),
         z.null()
     ]),
     created_at: z.union([
@@ -177,72 +231,10 @@ export const zWorkspaceResource = z.object({
     ])
 });
 
-/**
- * ProjectResource
- */
-export const zProjectResource = z.object({
-    id: z.string(),
-    workspace: zWorkspaceResource,
-    environments: z.array(zEnvironmentResource),
-    default_environment: zEnvironment,
-    name: z.string(),
-    created_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ]),
-    updated_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ])
-});
-
-/**
- * ProvisioningResource
- */
-export const zProvisioningResource = z.object({
-    id: z.string(),
-    workspace: zWorkspaceResource,
-    status: zProvisioningStatus,
-    started_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ]),
-    completed_at: z.union([
-        z.iso.datetime(),
-        z.null()
-    ]),
-    logs: z.object({
-        connecting: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ]),
-        verifying: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ]),
-        installing: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ]),
-        initializing: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ]),
-        deploying: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ]),
-        ready: z.union([
-            zProvisioningCategoryResource,
-            z.null()
-        ])
-    })
-});
-
 export const zListEnvironmentsData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        project: z.int()
+        project: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -255,7 +247,7 @@ export const zListEnvironmentsResponse = z.array(zEnvironmentResource);
 export const zGetEnvironmentData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        environment: z.int()
+        environment: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -345,7 +337,7 @@ export const zLiveListServersResponse = z.array(zServerResource);
 export const zListProjectsData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -356,9 +348,9 @@ export const zListProjectsData = z.object({
 export const zListProjectsResponse = z.array(zProjectResource);
 
 export const zCreateProjectData = z.object({
-    body: z.optional(zProjectCreateRequest),
+    body: zProjectCreateRequest,
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -371,7 +363,7 @@ export const zCreateProjectResponse = zProjectResource;
 export const zGetProjectData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        project: z.int()
+        project: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -384,7 +376,7 @@ export const zGetProjectResponse = zProjectResource;
 export const zListProvisioningsData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -396,12 +388,13 @@ export const zListProvisioningsResponse = z.array(zProvisioningResource);
 
 export const zCreateProvisioningData = z.object({
     body: z.object({
+        id: z.uuid(),
         host: z.string(),
-        ssh_key_id: z.int(),
+        ssh_key_id: z.uuid(),
         ssh_user: z.optional(z.string())
     }),
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -414,7 +407,7 @@ export const zCreateProvisioningResponse = zProvisioningResource;
 export const zGetProvisioningData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        provisioning: z.int()
+        provisioning: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -427,7 +420,7 @@ export const zGetProvisioningResponse = zProvisioningResource;
 export const zListSshKeysData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -440,7 +433,7 @@ export const zListSshKeysResponse = z.array(zSshKeyResource);
 export const zCreateSshKeyData = z.object({
     body: zSshKeyCreateRequest,
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -450,10 +443,23 @@ export const zCreateSshKeyData = z.object({
  */
 export const zCreateSshKeyResponse = zSshKeyResource;
 
+export const zDeleteSshKeyData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        sshKey: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * No content
+ */
+export const zDeleteSshKeyResponse = z.void();
+
 export const zGetSshKeyData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        sshKey: z.int()
+        sshKey: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -466,7 +472,7 @@ export const zGetSshKeyResponse = zSshKeyResource;
 export const zListServersData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        workspace: z.int()
+        workspace: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -479,7 +485,7 @@ export const zListServersResponse = z.array(z.string());
 export const zListServicesData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        environment: z.int()
+        environment: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -492,7 +498,7 @@ export const zListServicesResponse = z.array(zServiceResource);
 export const zCreateServiceData = z.object({
     body: zServiceCreateRequest,
     path: z.object({
-        user: z.int()
+        environment: z.uuid()
     }),
     query: z.optional(z.never())
 });
@@ -505,7 +511,7 @@ export const zCreateServiceResponse = zServiceResource;
 export const zGetServiceData = z.object({
     body: z.optional(z.never()),
     path: z.object({
-        service: z.int()
+        service: z.uuid()
     }),
     query: z.optional(z.never())
 });

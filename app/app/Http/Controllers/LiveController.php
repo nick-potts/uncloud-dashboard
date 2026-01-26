@@ -12,9 +12,10 @@ use App\Http\Resources\WorkspaceResource;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
+use GuzzleHttp\Promise\Utils;
 use Illuminate\Container\Attributes\Authenticated;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Concurrency;
+use Illuminate\Support\Facades\Log;
 
 #[Group('Live')]
 class LiveController extends Controller
@@ -39,7 +40,7 @@ class LiveController extends Controller
     public function projects(#[Authenticated] User $user): AnonymousResourceCollection
     {
         $projects = $user->workspaces
-            ->load('projects.workspace', 'projects.environments', 'projects.services')
+            ->load(['projects' => fn ($q) => $q->with('environments')->withCount(['services', 'environments'])])
             ->flatMap->projects;
 
         return ProjectResource::collection($projects);
@@ -114,18 +115,37 @@ class LiveController extends Controller
     #[Endpoint(operationId: 'liveListServers')]
     public function servers(#[Authenticated] User $user): AnonymousResourceCollection
     {
-        $workspaces = $user->workspaces;
+        $workspaces = $user->workspaces->load('cluster');
 
-        $tasks = $workspaces
-            ->filter(fn ($workspace) => $workspace->cluster() !== null)
+        $promises = $workspaces
+            ->filter(fn ($workspace) => $workspace->cluster?->client() !== null)
             ->mapWithKeys(fn ($workspace) => [
-                $workspace->id => fn () => $workspace->cluster()->nodes() ?? [],
+                $workspace->id => $workspace->cluster->client()->nodes(),
             ])
             ->all();
 
-        $results = Concurrency::run($tasks);
+        if (empty($promises)) {
+            return ServerResource::collection([]);
+        }
 
-        $nodes = collect($results)->flatten(1)->all();
+        $results = Utils::settle($promises)->wait();
+
+        $nodes = collect($results)
+            ->filter(function ($result, $workspaceId) {
+                if ($result['state'] === 'rejected') {
+                    Log::warning('Failed to fetch nodes for workspace', [
+                        'workspace_id' => $workspaceId,
+                        'error' => $result['reason']->getMessage(),
+                    ]);
+
+                    return false;
+                }
+
+                return true;
+            })
+            ->pluck('value')
+            ->flatten(1)
+            ->all();
 
         return ServerResource::collection($nodes);
     }

@@ -4,11 +4,12 @@ namespace App\Contracts;
 
 use App\Data\Cluster\Config;
 use App\Data\Cluster\MachineConfig;
+use GuzzleHttp\Promise\PromiseInterface;
 
 /**
- * Not bound in the container. Access via $workspace->cluster() instead.
+ * Not bound in the container. Access via $cluster->client() instead.
  */
-interface Cluster
+interface ClusterClient
 {
     /**
      * Get current state from cluster as Config.
@@ -21,9 +22,9 @@ interface Cluster
     public function deploy(Config $config): Config;
 
     /**
-     * Get nodes/machines from cluster.
+     * Get nodes/machines from cluster asynchronously.
      *
-     * @return MachineConfig[]
+     * @return PromiseInterface<MachineConfig[]>
      */
-    public function nodes(): array;
+    public function nodes(): PromiseInterface;
 }

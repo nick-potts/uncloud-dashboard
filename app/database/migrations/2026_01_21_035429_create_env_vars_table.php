@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('env_vars', function (Blueprint $table) {
             $table->id();
-            $table->morphs('env_varable');
+            $table->uuidMorphs('env_varable');
             $table->string('key');
             $table->text('value');
             $table->boolean('sealed')->default(false);

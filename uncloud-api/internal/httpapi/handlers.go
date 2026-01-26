@@ -19,12 +19,8 @@ type (
 		Body unapi.MachineMembersList `body:"application/json"`
 	}
 
-	addMachineInput struct {
-		Body models.AddMachineRequest `body:"application/json"`
-	}
-
-	addMachineOutput struct {
-		Body *models.AddMachineResponse `body:"application/json"`
+	provisionMachineInput struct {
+		Body models.ProvisionMachineRequest `body:"application/json"`
 	}
 
 	healthOutput struct {
@@ -73,18 +69,18 @@ func registerMachineRoutes(hapi huma.API, c client.UncloudClient) {
 	})
 
 	huma.Register(hapi, huma.Operation{
-		OperationID:   "add-machine",
+		OperationID:   "provision-machine",
 		Method:        http.MethodPost,
-		Path:          "/machines",
-		Summary:       "Add machine",
+		Path:          "/machines/provision",
+		Summary:       "Provision and add a new machine via SSH",
+		Description:   "Connects to a remote machine via SSH, gets its token, adds it to the cluster, and initiates cluster join. The machine must have uncloudd already installed and running.",
 		Tags:          []string{"machines"},
 		DefaultStatus: http.StatusCreated,
-	}, func(ctx context.Context, input *addMachineInput) (*addMachineOutput, error) {
-		resp, err := c.AddMachine(ctx, &input.Body)
-		if err != nil {
-			return nil, internalError("failed to add machine", err)
+	}, func(ctx context.Context, input *provisionMachineInput) (*struct{}, error) {
+		if err := c.ProvisionMachine(ctx, &input.Body); err != nil {
+			return nil, internalError("failed to provision machine", err)
 		}
-		return &addMachineOutput{Body: resp}, nil
+		return nil, nil
 	})
 
 	huma.Register(hapi, huma.Operation{

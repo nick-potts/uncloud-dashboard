@@ -10,6 +10,7 @@ use App\Enums\ServiceStatus;
 use App\Http\Resources\ServiceResource;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Service extends Model
 {
-    use BroadcastsEvents, HasFactory;
+    use BroadcastsEvents, HasFactory, HasUuids;
 
     protected function casts(): array
     {
@@ -148,13 +149,13 @@ class Service extends Model
 
     public function getRunningConfig(): ?ServiceConfigSnapshot
     {
-        $cluster = $this->workspace->cluster();
+        $client = $this->workspace->cluster?->client();
 
-        if (! $cluster) {
+        if (! $client) {
             return null;
         }
 
-        $clusterConfig = $cluster->config();
+        $clusterConfig = $client->config();
 
         $running = collect($clusterConfig->services)
             ->firstWhere('name', $this->name);

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('services', function (Blueprint $table) {
-            $table->nullableMorphs('image_source');
+            $table->nullableUuidMorphs('image_source');
             $table->unsignedInteger('replicas')->default(1);
             $table->json('labels')->nullable();
         });

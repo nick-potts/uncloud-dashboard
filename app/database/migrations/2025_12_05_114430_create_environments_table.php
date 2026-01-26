@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('environments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('workspace_id');
-            $table->foreignId('project_id');
+            $table->uuid('id')->primary();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('project_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->timestamps();
 

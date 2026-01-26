@@ -6,6 +6,7 @@ use App\Actions\ProvisionWorkspaceAction;
 use App\Http\Resources\ProvisioningResource;
 use App\Models\Provisioning;
 use App\Models\Workspace;
+use App\Rules\NotExists;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
@@ -36,14 +37,16 @@ class ProvisioningController extends Controller
     public function store(Request $request, Workspace $workspace, ProvisionWorkspaceAction $action): ProvisioningResource
     {
         $validated = $request->validate([
+            'id' => ['required', 'uuid', new NotExists('provisionings', 'id')],
             'host' => ['required', 'string'],
-            'ssh_key_id' => ['required', 'exists:ssh_keys,id'],
+            'ssh_key_id' => ['required', 'uuid', 'exists:ssh_keys,id'],
             'ssh_user' => ['sometimes', 'string'],
         ]);
 
         $sshKey = $workspace->sshKeys()->findOrFail($validated['ssh_key_id']);
 
         $provisioning = $action(
+            $validated['id'],
             $workspace,
             $validated['host'],
             $sshKey,

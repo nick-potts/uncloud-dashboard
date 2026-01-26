@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Workspace;
+use App\Rules\NotExists;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProjectCreateRequest extends FormRequest
@@ -10,18 +10,14 @@ class ProjectCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'workspace_id' => 'string|exists:workspaces,id',
-            'name' => 'string|max:255',
+            'maybe_name' => ['string', 'min:3', 'max:255'],
+            'id' => ['required', 'uuid', new NotExists('projects', 'id')],
+            'default_environment_id' => ['required', 'uuid', new NotExists('environments', 'id')],
         ];
     }
 
     public function authorize(): bool
     {
         return true;
-    }
-
-    public function workspaceOrNull(): ?Workspace
-    {
-        return $this->has('workspace_id') ? Workspace::findOrFail($this->input('workspace_id')) : null;
     }
 }

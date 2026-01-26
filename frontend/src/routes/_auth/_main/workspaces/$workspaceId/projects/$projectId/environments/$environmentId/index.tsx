@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Box, Database, GitBranch, Layers, Terminal } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
+import { submitAction } from "@/lib/submit-action";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -16,10 +17,9 @@ export const Route = createFileRoute(
 });
 
 function RouteComponent() {
-	const { environmentId } = Route.useParams();
+	const { workspaceId, projectId, environmentId } = Route.useParams();
 	const { db } = Route.useRouteContext();
 
-	const [isPending, startTransition] = useTransition();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
 
@@ -41,17 +41,16 @@ function RouteComponent() {
 	}, []);
 
 	const handleCreateBlankService = () => {
-		startTransition(async () => {
-			try {
-				await db.actions.createService({
-					path: { user: Number(environmentId) },
-					body: { environment_id: environmentId },
-				});
-				setMenuOpen(false);
-			} catch (error) {
-				console.error("Failed to create service:", error);
-			}
-		});
+		submitAction(
+			() =>
+				db.actions.createService({
+					path: { environment: environmentId },
+					body: { workspace_id: workspaceId, project_id: projectId },
+				}),
+			null,
+			{ optimistic: true },
+		);
+		setMenuOpen(false);
 	};
 
 	return (
@@ -85,10 +84,7 @@ function RouteComponent() {
 						<Box />
 						Docker Image
 					</DropdownMenuItem>
-					<DropdownMenuItem
-						onClick={handleCreateBlankService}
-						disabled={isPending}
-					>
+					<DropdownMenuItem onClick={handleCreateBlankService}>
 						<Terminal />
 						Empty Service
 					</DropdownMenuItem>

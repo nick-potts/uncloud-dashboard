@@ -77,49 +77,28 @@ type ServiceResult struct {
 	Error  string `json:"error,omitempty"`
 }
 
-// AddMachineRequest is the request body for adding a machine to the cluster.
-type AddMachineRequest struct {
-	Name     string         `json:"name,omitempty"`
-	Network  *NetworkConfig `json:"network,omitempty"`
-	PublicIP *IP            `json:"publicIp,omitempty"`
-}
+// ProvisionMachineRequest is the request body for provisioning a new machine.
+// This orchestrates the full flow: SSH connect, get token, add to cluster, join.
+type ProvisionMachineRequest struct {
+	// SSH connection details
+	Host    string `json:"host" doc:"SSH host address"`
+	Port    int    `json:"port,omitempty" doc:"SSH port (default: 22)"`
+	User    string `json:"user,omitempty" doc:"SSH username (default: root)"`
+	SSHKey  string `json:"sshKey,omitempty" doc:"SSH private key content (PEM format)"`
+	KeyPath string `json:"keyPath,omitempty" doc:"Path to SSH private key on the API server"`
 
-// AddMachineResponse is the response from adding a machine.
-type AddMachineResponse struct {
-	Machine *MachineInfo `json:"machine,omitempty"`
+	// Machine configuration
+	Name     string `json:"name,omitempty" doc:"Name to assign to the machine"`
+	PublicIP string `json:"publicIP,omitempty" doc:"Public IP: 'auto', empty for none, or specific IP"`
 }
 
 // MachineInfo contains information about a machine.
 type MachineInfo struct {
-	ID       string         `json:"id,omitempty"`
-	Name     string         `json:"name,omitempty"`
-	Network  *NetworkConfig `json:"network,omitempty"`
-	PublicIP *IP            `json:"publicIp,omitempty"`
-}
-
-// NetworkConfig contains network configuration for a machine.
-type NetworkConfig struct {
-	Subnet       *IPPrefix `json:"subnet,omitempty"`
-	ManagementIP *IP       `json:"managementIp,omitempty"`
-	Endpoints    []IPPort  `json:"endpoints,omitempty"`
-	PublicKey    string    `json:"publicKey,omitempty"`
-}
-
-// IP represents an IP address.
-type IP struct {
-	IP string `json:"ip,omitempty"`
-}
-
-// IPPort represents an IP address and port combination.
-type IPPort struct {
-	IP   *IP    `json:"ip,omitempty"`
-	Port uint32 `json:"port,omitempty"`
-}
-
-// IPPrefix represents an IP prefix (CIDR).
-type IPPrefix struct {
-	IP   *IP    `json:"ip,omitempty"`
-	Bits uint32 `json:"bits,omitempty"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Subnet       string `json:"subnet,omitempty"`
+	ManagementIP string `json:"managementIp,omitempty"`
+	PublicIP     string `json:"publicIp,omitempty"`
 }
 
 // ServiceInfo represents a service running in the cluster.

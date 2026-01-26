@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('images', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->string('registry')->nullable(); // null = docker hub
             $table->string('repository'); // e.g., nginx, myuser/myapp
             $table->string('tag');

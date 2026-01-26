@@ -6,7 +6,9 @@
       "Bash(go vet:*)",
       "Bash(git status coverage.html)",
       "Bash(grep:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(wc:*)",
+      "Bash(find:*)"
     ]
   }
 }

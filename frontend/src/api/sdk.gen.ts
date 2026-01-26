@@ -3,6 +3,7 @@
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
 import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateProvisioningData, CreateProvisioningErrors, CreateProvisioningResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSshKeyData, CreateSshKeyErrors, CreateSshKeyResponses, DeleteSshKeyData, DeleteSshKeyErrors, DeleteSshKeyResponses, GetCurrentUserData, GetCurrentUserResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetProvisioningData, GetProvisioningErrors, GetProvisioningResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSshKeyData, GetSshKeyErrors, GetSshKeyResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProvisioningsData, ListProvisioningsErrors, ListProvisioningsResponses, ListServersData, ListServersErrors, ListServersResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSshKeysData, ListSshKeysErrors, ListSshKeysResponses, ListWorkspacesData, ListWorkspacesResponses, LiveListEnvironmentsData, LiveListEnvironmentsResponses, LiveListProjectsData, LiveListProjectsResponses, LiveListProvisioningsData, LiveListProvisioningsResponses, LiveListServersData, LiveListServersResponses, LiveListServicesData, LiveListServicesResponses, LiveListSshKeysData, LiveListSshKeysResponses, LiveListWorkspacesData, LiveListWorkspacesResponses } from './types.gen';
+import { zCreateProjectData, zCreateProjectResponse, zCreateProvisioningData, zCreateProvisioningResponse, zCreateServiceData, zCreateServiceResponse, zCreateSshKeyData, zCreateSshKeyResponse, zDeleteSshKeyData, zDeleteSshKeyResponse, zGetCurrentUserData, zGetCurrentUserResponse, zGetEnvironmentData, zGetEnvironmentResponse, zGetProjectData, zGetProjectResponse, zGetProvisioningData, zGetProvisioningResponse, zGetServiceData, zGetServiceResponse, zGetSshKeyData, zGetSshKeyResponse, zListEnvironmentsData, zListEnvironmentsResponse, zListProjectsData, zListProjectsResponse, zListProvisioningsData, zListProvisioningsResponse, zListServersData, zListServersResponse, zListServicesData, zListServicesResponse, zListSshKeysData, zListSshKeysResponse, zListWorkspacesData, zListWorkspacesResponse, zLiveListEnvironmentsData, zLiveListEnvironmentsResponse, zLiveListProjectsData, zLiveListProjectsResponse, zLiveListProvisioningsData, zLiveListProvisioningsResponse, zLiveListServersData, zLiveListServersResponse, zLiveListServicesData, zLiveListServicesResponse, zLiveListSshKeysData, zLiveListSshKeysResponse, zLiveListWorkspacesData, zLiveListWorkspacesResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -23,70 +24,120 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  *
  * Returns all environments in a project.
  */
-export const listEnvironments = <ThrowOnError extends boolean = false>(options: Options<ListEnvironmentsData, ThrowOnError>) => (options.client ?? client).get<ListEnvironmentsResponses, ListEnvironmentsErrors, ThrowOnError>({ url: '/v1/projects/{project}/environments', ...options });
+export const listEnvironments = <ThrowOnError extends boolean = false>(options: Options<ListEnvironmentsData, ThrowOnError>) => (options.client ?? client).get<ListEnvironmentsResponses, ListEnvironmentsErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListEnvironmentsData.parseAsync(data),
+    responseValidator: async (data) => await zListEnvironmentsResponse.parseAsync(data),
+    url: '/v1/projects/{project}/environments',
+    ...options
+});
 
 /**
  * Get environment
  *
  * Returns a single environment by ID.
  */
-export const getEnvironment = <ThrowOnError extends boolean = false>(options: Options<GetEnvironmentData, ThrowOnError>) => (options.client ?? client).get<GetEnvironmentResponses, GetEnvironmentErrors, ThrowOnError>({ url: '/v1/environments/{environment}', ...options });
+export const getEnvironment = <ThrowOnError extends boolean = false>(options: Options<GetEnvironmentData, ThrowOnError>) => (options.client ?? client).get<GetEnvironmentResponses, GetEnvironmentErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetEnvironmentData.parseAsync(data),
+    responseValidator: async (data) => await zGetEnvironmentResponse.parseAsync(data),
+    url: '/v1/environments/{environment}',
+    ...options
+});
 
 /**
  * List all workspaces (live)
  *
  * Returns all workspaces across the account.
  */
-export const liveListWorkspaces = <ThrowOnError extends boolean = false>(options?: Options<LiveListWorkspacesData, ThrowOnError>) => (options?.client ?? client).get<LiveListWorkspacesResponses, unknown, ThrowOnError>({ url: '/v1/live/workspaces', ...options });
+export const liveListWorkspaces = <ThrowOnError extends boolean = false>(options?: Options<LiveListWorkspacesData, ThrowOnError>) => (options?.client ?? client).get<LiveListWorkspacesResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListWorkspacesData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListWorkspacesResponse.parseAsync(data),
+    url: '/v1/live/workspaces',
+    ...options
+});
 
 /**
  * List all projects (live)
  *
  * Returns all projects across all workspaces.
  */
-export const liveListProjects = <ThrowOnError extends boolean = false>(options?: Options<LiveListProjectsData, ThrowOnError>) => (options?.client ?? client).get<LiveListProjectsResponses, unknown, ThrowOnError>({ url: '/v1/live/projects', ...options });
+export const liveListProjects = <ThrowOnError extends boolean = false>(options?: Options<LiveListProjectsData, ThrowOnError>) => (options?.client ?? client).get<LiveListProjectsResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListProjectsData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListProjectsResponse.parseAsync(data),
+    url: '/v1/live/projects',
+    ...options
+});
 
 /**
  * List all environments (live)
  *
  * Returns all environments across all workspaces.
  */
-export const liveListEnvironments = <ThrowOnError extends boolean = false>(options?: Options<LiveListEnvironmentsData, ThrowOnError>) => (options?.client ?? client).get<LiveListEnvironmentsResponses, unknown, ThrowOnError>({ url: '/v1/live/environments', ...options });
+export const liveListEnvironments = <ThrowOnError extends boolean = false>(options?: Options<LiveListEnvironmentsData, ThrowOnError>) => (options?.client ?? client).get<LiveListEnvironmentsResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListEnvironmentsData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListEnvironmentsResponse.parseAsync(data),
+    url: '/v1/live/environments',
+    ...options
+});
 
 /**
  * List all services (live)
  *
  * Returns all services across all workspaces.
  */
-export const liveListServices = <ThrowOnError extends boolean = false>(options?: Options<LiveListServicesData, ThrowOnError>) => (options?.client ?? client).get<LiveListServicesResponses, unknown, ThrowOnError>({ url: '/v1/live/services', ...options });
+export const liveListServices = <ThrowOnError extends boolean = false>(options?: Options<LiveListServicesData, ThrowOnError>) => (options?.client ?? client).get<LiveListServicesResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListServicesData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListServicesResponse.parseAsync(data),
+    url: '/v1/live/services',
+    ...options
+});
 
 /**
  * List all SSH keys (live)
  *
  * Returns all SSH keys across all workspaces.
  */
-export const liveListSshKeys = <ThrowOnError extends boolean = false>(options?: Options<LiveListSshKeysData, ThrowOnError>) => (options?.client ?? client).get<LiveListSshKeysResponses, unknown, ThrowOnError>({ url: '/v1/live/ssh-keys', ...options });
+export const liveListSshKeys = <ThrowOnError extends boolean = false>(options?: Options<LiveListSshKeysData, ThrowOnError>) => (options?.client ?? client).get<LiveListSshKeysResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListSshKeysData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListSshKeysResponse.parseAsync(data),
+    url: '/v1/live/ssh-keys',
+    ...options
+});
 
 /**
  * List all provisionings (live)
  *
  * Returns all provisioning runs across all workspaces.
  */
-export const liveListProvisionings = <ThrowOnError extends boolean = false>(options?: Options<LiveListProvisioningsData, ThrowOnError>) => (options?.client ?? client).get<LiveListProvisioningsResponses, unknown, ThrowOnError>({ url: '/v1/live/provisionings', ...options });
+export const liveListProvisionings = <ThrowOnError extends boolean = false>(options?: Options<LiveListProvisioningsData, ThrowOnError>) => (options?.client ?? client).get<LiveListProvisioningsResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListProvisioningsData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListProvisioningsResponse.parseAsync(data),
+    url: '/v1/live/provisionings',
+    ...options
+});
 
 /**
  * List all servers (live)
  *
  * Returns all servers/nodes from all workspace clusters.
  */
-export const liveListServers = <ThrowOnError extends boolean = false>(options?: Options<LiveListServersData, ThrowOnError>) => (options?.client ?? client).get<LiveListServersResponses, unknown, ThrowOnError>({ url: '/v1/live/servers', ...options });
+export const liveListServers = <ThrowOnError extends boolean = false>(options?: Options<LiveListServersData, ThrowOnError>) => (options?.client ?? client).get<LiveListServersResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListServersData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListServersResponse.parseAsync(data),
+    url: '/v1/live/servers',
+    ...options
+});
 
 /**
  * List projects
  *
  * Returns all projects in a workspace.
  */
-export const listProjects = <ThrowOnError extends boolean = false>(options: Options<ListProjectsData, ThrowOnError>) => (options.client ?? client).get<ListProjectsResponses, ListProjectsErrors, ThrowOnError>({ url: '/v1/workspaces/{workspace}/projects', ...options });
+export const listProjects = <ThrowOnError extends boolean = false>(options: Options<ListProjectsData, ThrowOnError>) => (options.client ?? client).get<ListProjectsResponses, ListProjectsErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListProjectsData.parseAsync(data),
+    responseValidator: async (data) => await zListProjectsResponse.parseAsync(data),
+    url: '/v1/workspaces/{workspace}/projects',
+    ...options
+});
 
 /**
  * Create project
@@ -94,6 +145,8 @@ export const listProjects = <ThrowOnError extends boolean = false>(options: Opti
  * Creates a new project in a workspace.
  */
 export const createProject = <ThrowOnError extends boolean = false>(options: Options<CreateProjectData, ThrowOnError>) => (options.client ?? client).post<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
+    requestValidator: async (data) => await zCreateProjectData.parseAsync(data),
+    responseValidator: async (data) => await zCreateProjectResponse.parseAsync(data),
     url: '/v1/workspaces/{workspace}/projects',
     ...options,
     headers: {
@@ -107,14 +160,24 @@ export const createProject = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Returns a single project by ID.
  */
-export const getProject = <ThrowOnError extends boolean = false>(options: Options<GetProjectData, ThrowOnError>) => (options.client ?? client).get<GetProjectResponses, GetProjectErrors, ThrowOnError>({ url: '/v1/projects/{project}', ...options });
+export const getProject = <ThrowOnError extends boolean = false>(options: Options<GetProjectData, ThrowOnError>) => (options.client ?? client).get<GetProjectResponses, GetProjectErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetProjectData.parseAsync(data),
+    responseValidator: async (data) => await zGetProjectResponse.parseAsync(data),
+    url: '/v1/projects/{project}',
+    ...options
+});
 
 /**
  * List provisionings
  *
  * Returns all provisioning runs in a workspace.
  */
-export const listProvisionings = <ThrowOnError extends boolean = false>(options: Options<ListProvisioningsData, ThrowOnError>) => (options.client ?? client).get<ListProvisioningsResponses, ListProvisioningsErrors, ThrowOnError>({ url: '/v1/workspaces/{workspace}/provisionings', ...options });
+export const listProvisionings = <ThrowOnError extends boolean = false>(options: Options<ListProvisioningsData, ThrowOnError>) => (options.client ?? client).get<ListProvisioningsResponses, ListProvisioningsErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListProvisioningsData.parseAsync(data),
+    responseValidator: async (data) => await zListProvisioningsResponse.parseAsync(data),
+    url: '/v1/workspaces/{workspace}/provisionings',
+    ...options
+});
 
 /**
  * Create provisioning
@@ -122,6 +185,8 @@ export const listProvisionings = <ThrowOnError extends boolean = false>(options:
  * Starts a new server provisioning run.
  */
 export const createProvisioning = <ThrowOnError extends boolean = false>(options: Options<CreateProvisioningData, ThrowOnError>) => (options.client ?? client).post<CreateProvisioningResponses, CreateProvisioningErrors, ThrowOnError>({
+    requestValidator: async (data) => await zCreateProvisioningData.parseAsync(data),
+    responseValidator: async (data) => await zCreateProvisioningResponse.parseAsync(data),
     url: '/v1/workspaces/{workspace}/provisionings',
     ...options,
     headers: {
@@ -135,14 +200,24 @@ export const createProvisioning = <ThrowOnError extends boolean = false>(options
  *
  * Returns a single provisioning run by ID.
  */
-export const getProvisioning = <ThrowOnError extends boolean = false>(options: Options<GetProvisioningData, ThrowOnError>) => (options.client ?? client).get<GetProvisioningResponses, GetProvisioningErrors, ThrowOnError>({ url: '/v1/provisionings/{provisioning}', ...options });
+export const getProvisioning = <ThrowOnError extends boolean = false>(options: Options<GetProvisioningData, ThrowOnError>) => (options.client ?? client).get<GetProvisioningResponses, GetProvisioningErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetProvisioningData.parseAsync(data),
+    responseValidator: async (data) => await zGetProvisioningResponse.parseAsync(data),
+    url: '/v1/provisionings/{provisioning}',
+    ...options
+});
 
 /**
  * List SSH keys
  *
  * Returns all SSH keys in a workspace.
  */
-export const listSshKeys = <ThrowOnError extends boolean = false>(options: Options<ListSshKeysData, ThrowOnError>) => (options.client ?? client).get<ListSshKeysResponses, ListSshKeysErrors, ThrowOnError>({ url: '/v1/workspaces/{workspace}/ssh-keys', ...options });
+export const listSshKeys = <ThrowOnError extends boolean = false>(options: Options<ListSshKeysData, ThrowOnError>) => (options.client ?? client).get<ListSshKeysResponses, ListSshKeysErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListSshKeysData.parseAsync(data),
+    responseValidator: async (data) => await zListSshKeysResponse.parseAsync(data),
+    url: '/v1/workspaces/{workspace}/ssh-keys',
+    ...options
+});
 
 /**
  * Create SSH key
@@ -150,6 +225,8 @@ export const listSshKeys = <ThrowOnError extends boolean = false>(options: Optio
  * Creates a new SSH key in a workspace.
  */
 export const createSshKey = <ThrowOnError extends boolean = false>(options: Options<CreateSshKeyData, ThrowOnError>) => (options.client ?? client).post<CreateSshKeyResponses, CreateSshKeyErrors, ThrowOnError>({
+    requestValidator: async (data) => await zCreateSshKeyData.parseAsync(data),
+    responseValidator: async (data) => await zCreateSshKeyResponse.parseAsync(data),
     url: '/v1/workspaces/{workspace}/ssh-keys',
     ...options,
     headers: {
@@ -159,32 +236,52 @@ export const createSshKey = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
- * Get SSH key
- *
- * Returns a single SSH key by ID.
- */
-export const getSshKey = <ThrowOnError extends boolean = false>(options: Options<GetSshKeyData, ThrowOnError>) => (options.client ?? client).get<GetSshKeyResponses, GetSshKeyErrors, ThrowOnError>({ url: '/v1/ssh-keys/{sshKey}', ...options });
-
-/**
  * Delete SSH key
  *
  * Deletes an SSH key by ID.
  */
-export const deleteSshKey = <ThrowOnError extends boolean = false>(options: Options<DeleteSshKeyData, ThrowOnError>) => (options.client ?? client).delete<DeleteSshKeyResponses, DeleteSshKeyErrors, ThrowOnError>({ url: '/v1/ssh-keys/{sshKey}', ...options });
+export const deleteSshKey = <ThrowOnError extends boolean = false>(options: Options<DeleteSshKeyData, ThrowOnError>) => (options.client ?? client).delete<DeleteSshKeyResponses, DeleteSshKeyErrors, ThrowOnError>({
+    requestValidator: async (data) => await zDeleteSshKeyData.parseAsync(data),
+    responseValidator: async (data) => await zDeleteSshKeyResponse.parseAsync(data),
+    url: '/v1/ssh-keys/{sshKey}',
+    ...options
+});
+
+/**
+ * Get SSH key
+ *
+ * Returns a single SSH key by ID.
+ */
+export const getSshKey = <ThrowOnError extends boolean = false>(options: Options<GetSshKeyData, ThrowOnError>) => (options.client ?? client).get<GetSshKeyResponses, GetSshKeyErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetSshKeyData.parseAsync(data),
+    responseValidator: async (data) => await zGetSshKeyResponse.parseAsync(data),
+    url: '/v1/ssh-keys/{sshKey}',
+    ...options
+});
 
 /**
  * List servers
  *
  * Returns all servers in a workspace cluster.
  */
-export const listServers = <ThrowOnError extends boolean = false>(options: Options<ListServersData, ThrowOnError>) => (options.client ?? client).get<ListServersResponses, ListServersErrors, ThrowOnError>({ url: '/v1/workspaces/{workspace}/servers', ...options });
+export const listServers = <ThrowOnError extends boolean = false>(options: Options<ListServersData, ThrowOnError>) => (options.client ?? client).get<ListServersResponses, ListServersErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListServersData.parseAsync(data),
+    responseValidator: async (data) => await zListServersResponse.parseAsync(data),
+    url: '/v1/workspaces/{workspace}/servers',
+    ...options
+});
 
 /**
  * List services
  *
  * Returns all services in an environment.
  */
-export const listServices = <ThrowOnError extends boolean = false>(options: Options<ListServicesData, ThrowOnError>) => (options.client ?? client).get<ListServicesResponses, ListServicesErrors, ThrowOnError>({ url: '/v1/environments/{environment}/services', ...options });
+export const listServices = <ThrowOnError extends boolean = false>(options: Options<ListServicesData, ThrowOnError>) => (options.client ?? client).get<ListServicesResponses, ListServicesErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListServicesData.parseAsync(data),
+    responseValidator: async (data) => await zListServicesResponse.parseAsync(data),
+    url: '/v1/environments/{environment}/services',
+    ...options
+});
 
 /**
  * Create service
@@ -192,7 +289,9 @@ export const listServices = <ThrowOnError extends boolean = false>(options: Opti
  * Creates a new service in an environment.
  */
 export const createService = <ThrowOnError extends boolean = false>(options: Options<CreateServiceData, ThrowOnError>) => (options.client ?? client).post<CreateServiceResponses, CreateServiceErrors, ThrowOnError>({
-    url: '/v1/environments/{user}/services',
+    requestValidator: async (data) => await zCreateServiceData.parseAsync(data),
+    responseValidator: async (data) => await zCreateServiceResponse.parseAsync(data),
+    url: '/v1/environments/{environment}/services',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -205,18 +304,33 @@ export const createService = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Returns a single service by ID.
  */
-export const getService = <ThrowOnError extends boolean = false>(options: Options<GetServiceData, ThrowOnError>) => (options.client ?? client).get<GetServiceResponses, GetServiceErrors, ThrowOnError>({ url: '/v1/services/{service}', ...options });
+export const getService = <ThrowOnError extends boolean = false>(options: Options<GetServiceData, ThrowOnError>) => (options.client ?? client).get<GetServiceResponses, GetServiceErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetServiceData.parseAsync(data),
+    responseValidator: async (data) => await zGetServiceResponse.parseAsync(data),
+    url: '/v1/services/{service}',
+    ...options
+});
 
 /**
  * Get current user
  *
  * Returns the authenticated user.
  */
-export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>) => (options?.client ?? client).get<GetCurrentUserResponses, unknown, ThrowOnError>({ url: '/v1/users/me', ...options });
+export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>) => (options?.client ?? client).get<GetCurrentUserResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zGetCurrentUserData.parseAsync(data),
+    responseValidator: async (data) => await zGetCurrentUserResponse.parseAsync(data),
+    url: '/v1/users/me',
+    ...options
+});
 
 /**
  * List workspaces
  *
  * Returns all workspaces for the authenticated user.
  */
-export const listWorkspaces = <ThrowOnError extends boolean = false>(options?: Options<ListWorkspacesData, ThrowOnError>) => (options?.client ?? client).get<ListWorkspacesResponses, unknown, ThrowOnError>({ url: '/v1/workspaces', ...options });
+export const listWorkspaces = <ThrowOnError extends boolean = false>(options?: Options<ListWorkspacesData, ThrowOnError>) => (options?.client ?? client).get<ListWorkspacesResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zListWorkspacesData.parseAsync(data),
+    responseValidator: async (data) => await zListWorkspacesResponse.parseAsync(data),
+    url: '/v1/workspaces',
+    ...options
+});

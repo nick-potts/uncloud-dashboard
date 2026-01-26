@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -12,8 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/codes"
-	grpcstatus "google.golang.org/grpc/status"
 
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/models"
 )
@@ -117,59 +114,3 @@ func TestHealthEndpoint(t *testing.T) {
 	}
 }
 
-func TestAddMachine(t *testing.T) {
-	tests := []struct {
-		name       string
-		body       string
-		mockSetup  func(*MockUncloudClient)
-		wantStatus int
-	}{
-		{
-			name: "successfully adds machine",
-			body: `{"name":"new-node"}`,
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("AddMachine", mock.Anything, mock.AnythingOfType("*models.AddMachineRequest")).
-					Return(&models.AddMachineResponse{
-						Machine: &models.MachineInfo{ID: "m-123", Name: "new-node"},
-					}, nil)
-			},
-			wantStatus: http.StatusCreated,
-		},
-		{
-			name: "returns 500 on add failure",
-			body: `{"name":"invalid"}`,
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("AddMachine", mock.Anything, mock.AnythingOfType("*models.AddMachineRequest")).
-					Return(nil, errors.New("failed to add machine"))
-			},
-			wantStatus: http.StatusInternalServerError,
-		},
-		{
-			name: "returns 500 on gRPC status error",
-			body: `{"name":"grpc-node"}`,
-			mockSetup: func(m *MockUncloudClient) {
-				m.On("AddMachine", mock.Anything, mock.AnythingOfType("*models.AddMachineRequest")).
-					Return(nil, grpcstatus.Error(codes.Internal, "grpc error"))
-			},
-			wantStatus: http.StatusInternalServerError,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mockClient := new(MockUncloudClient)
-			tt.mockSetup(mockClient)
-
-			router := setupTestAPI(t, mockClient)
-
-			req := httptest.NewRequest(http.MethodPost, "/machines", bytes.NewBufferString(tt.body))
-			req.Header.Set("Content-Type", "application/json")
-			rec := httptest.NewRecorder()
-
-			router.ServeHTTP(rec, req)
-
-			assert.Equal(t, tt.wantStatus, rec.Code)
-			mockClient.AssertExpectations(t)
-		})
-	}
-}

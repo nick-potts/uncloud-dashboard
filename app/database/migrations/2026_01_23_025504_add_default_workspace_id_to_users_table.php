@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('default_workspace_id')->nullable()->constrained('workspaces')->nullOnDelete();
+            $table->foreignUuid('default_workspace_id')->nullable()->constrained('workspaces')->nullOnDelete();
         });
     }
 

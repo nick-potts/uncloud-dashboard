@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 
 class WorkspaceFactory extends Factory
 {
@@ -15,7 +14,6 @@ class WorkspaceFactory extends Factory
     {
         return [
             'name' => $this->faker->name(),
-            'api_key' => Str::random(64),
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ];

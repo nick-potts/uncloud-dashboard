@@ -16,7 +16,7 @@ type UncloudClient interface {
 
 	// Machine operations
 	ListMachines(ctx context.Context) (api.MachineMembersList, error)
-	AddMachine(ctx context.Context, req *models.AddMachineRequest) (*models.AddMachineResponse, error)
+	ProvisionMachine(ctx context.Context, req *models.ProvisionMachineRequest) error
 
 	// Deploy operations
 	Deploy(ctx context.Context, req *models.DeployRequest) (*models.ListServicesResponse, error)

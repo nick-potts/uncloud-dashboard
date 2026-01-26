@@ -2,21 +2,19 @@
 
 namespace App\Models;
 
-use App\Contracts\Cluster;
 use App\Http\Resources\WorkspaceResource;
-use App\Services\UncloudCluster;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Workspace extends Model
 {
-    use BroadcastsEvents, HasFactory;
-
-    protected $hidden = ['api_key'];
+    use BroadcastsEvents, HasFactory, HasUuids;
 
     public function broadcastOn(string $event): array
     {
@@ -28,16 +26,9 @@ class Workspace extends Model
         return ['model' => WorkspaceResource::make($this)->resolve()];
     }
 
-    public function cluster(): ?Cluster
+    public function cluster(): HasOne
     {
-        if (! $this->api_url) {
-            return null;
-        }
-
-        return new UncloudCluster(
-            baseUrl: $this->api_url,
-            apiKey: $this->api_key,
-        );
+        return $this->hasOne(Cluster::class);
     }
 
     public function users(): BelongsToMany

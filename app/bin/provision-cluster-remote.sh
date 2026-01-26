@@ -103,6 +103,15 @@ else
     progress "Deploying ${UNCLOUD_API_CONTAINER}..."
 fi
 
+# Ensure Caddy reverse proxy is deployed for HTTPS routing
+if "${INSTALL_BIN_DIR}/uc" service inspect caddy > /dev/null 2>&1; then
+    log "Caddy already deployed"
+else
+    progress "Deploying Caddy reverse proxy..."
+    stream_cmd bash -c "yes | ${INSTALL_BIN_DIR}/uc caddy deploy"
+    log "Caddy deployed"
+fi
+
 stream_cmd "${INSTALL_BIN_DIR}/uc" run \
     --name "$UNCLOUD_API_CONTAINER" \
     --pull always \

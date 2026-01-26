@@ -26,7 +26,8 @@ class ProjectController extends Controller
     {
         $projects = $workspace
             ->projects()
-            ->with('services')
+            ->with('environments')
+            ->withCount(['services', 'environments'])
             ->get();
 
         return ProjectResource::collection($projects);
@@ -42,8 +43,12 @@ class ProjectController extends Controller
     {
         $project = $action(
             workspace: $workspace,
-            name: $request->string('name'),
+            id: $request->id,
+            name: $request->maybe_name,
+            default_environment_id: $request->default_environment_id,
         );
+
+        $project->loadCount(['services', 'environments'])->load('defaultEnvironment');
 
         return ProjectResource::make($project);
     }
@@ -56,6 +61,8 @@ class ProjectController extends Controller
     #[Endpoint(operationId: 'getProject')]
     public function show(#[Authenticated] User $user, Project $project): ProjectResource
     {
+        $project->loadCount(['services', 'environments'])->load('environments');
+
         return ProjectResource::make($project);
     }
 }

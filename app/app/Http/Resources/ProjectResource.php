@@ -13,13 +13,12 @@ class ProjectResource extends JsonResource
     {
         return [
             'id' => (string) $this->id,
-            /**
-             * @var WorkspaceResource $workspace
-             */
-            'workspace' => WorkspaceResource::make($this->workspace),
-            'environments' => EnvironmentResource::collection($this->environments),
-            'default_environment' => $this->environments->sortBy('created_at')->firstOrFail(),
+            'workspace_id' => (string) $this->workspace_id,
+            'default_environment_id' => $this->default_environment_id,
             'name' => $this->name,
+            'services_count' => (int) $this->services_count,
+            'environments_count' => (int) $this->environments_count,
+            'default_environment' => EnvironmentResource::make($this->whenLoaded('defaultEnvironment')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

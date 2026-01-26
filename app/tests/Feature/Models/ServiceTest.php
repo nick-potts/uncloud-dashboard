@@ -5,6 +5,7 @@ use App\Models\Image;
 use App\Models\Service;
 use App\Models\ServiceEndpointHttp;
 use App\Models\Workspace;
+use Illuminate\Support\Facades\Event;
 
 it('morphs to image source as Image', function () {
     $workspace = Workspace::factory()->create();
@@ -21,6 +22,8 @@ it('morphs to image source as Image', function () {
 });
 
 it('morphs to image source as GitSource', function () {
+    Event::fake();
+
     $workspace = Workspace::factory()->create();
     $gitSource = GitSource::factory()->create(['workspace_id' => $workspace->id]);
 

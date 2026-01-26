@@ -54,7 +54,8 @@
                         "required": true,
                         "description": "The project ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -93,7 +94,8 @@
                         "required": true,
                         "description": "The environment ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -304,7 +306,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -341,11 +344,13 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -389,7 +394,8 @@
                         "required": true,
                         "description": "The project ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -425,7 +431,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -462,7 +469,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -473,17 +481,23 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
                                     "host": {
                                         "type": "string"
                                     },
                                     "ssh_key_id": {
-                                        "type": "integer"
+                                        "type": "string",
+                                        "format": "uuid"
                                     },
                                     "ssh_user": {
                                         "type": "string"
                                     }
                                 },
                                 "required": [
+                                    "id",
                                     "host",
                                     "ssh_key_id"
                                 ]
@@ -526,7 +540,8 @@
                         "required": true,
                         "description": "The provisioning ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -562,7 +577,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -599,7 +615,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -648,7 +665,8 @@
                         "required": true,
                         "description": "The ssh key ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -662,6 +680,34 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "deleteSshKey",
+                "description": "Deletes an SSH key by ID.",
+                "summary": "Delete SSH key",
+                "tags": [
+                    "SSH Key"
+                ],
+                "parameters": [
+                    {
+                        "name": "sshKey",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ssh key ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -684,7 +730,8 @@
                         "required": true,
                         "description": "The workspace ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -723,7 +770,8 @@
                         "required": true,
                         "description": "The environment ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -745,9 +793,7 @@
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
-            }
-        },
-        "/v1/environments/{user}/services": {
+            },
             "post": {
                 "operationId": "createService",
                 "description": "Creates a new service in an environment.",
@@ -757,12 +803,13 @@
                 ],
                 "parameters": [
                     {
-                        "name": "user",
+                        "name": "environment",
                         "in": "path",
                         "required": true,
-                        "description": "The user ID",
+                        "description": "The environment ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -811,7 +858,8 @@
                         "required": true,
                         "description": "The service ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -882,46 +930,6 @@
     },
     "components": {
         "schemas": {
-            "Environment": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "workspace_id": {
-                        "type": "integer"
-                    },
-                    "project_id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "workspace_id",
-                    "project_id",
-                    "name",
-                    "created_at",
-                    "updated_at"
-                ],
-                "title": "Environment"
-            },
             "EnvironmentResource": {
                 "type": "object",
                 "properties": {
@@ -965,14 +973,24 @@
             "ProjectCreateRequest": {
                 "type": "object",
                 "properties": {
-                    "workspace_id": {
-                        "type": "string"
-                    },
-                    "name": {
+                    "maybe_name": {
                         "type": "string",
+                        "minLength": 3,
                         "maxLength": 255
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "default_environment_id": {
+                        "type": "string",
+                        "format": "uuid"
                     }
                 },
+                "required": [
+                    "id",
+                    "default_environment_id"
+                ],
                 "title": "ProjectCreateRequest"
             },
             "ProjectResource": {
@@ -981,20 +999,26 @@
                     "id": {
                         "type": "string"
                     },
-                    "workspace": {
-                        "$ref": "#/components/schemas/WorkspaceResource"
+                    "workspace_id": {
+                        "type": "string"
                     },
-                    "environments": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/EnvironmentResource"
-                        }
-                    },
-                    "default_environment": {
-                        "$ref": "#/components/schemas/Environment"
+                    "default_environment_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "services_count": {
+                        "type": "integer"
+                    },
+                    "environments_count": {
+                        "type": "integer"
+                    },
+                    "default_environment": {
+                        "$ref": "#/components/schemas/EnvironmentResource"
                     },
                     "created_at": {
                         "type": [
@@ -1013,10 +1037,11 @@
                 },
                 "required": [
                     "id",
-                    "workspace",
-                    "environments",
-                    "default_environment",
+                    "workspace_id",
+                    "default_environment_id",
                     "name",
+                    "services_count",
+                    "environments_count",
                     "created_at",
                     "updated_at"
                 ],
@@ -1047,8 +1072,8 @@
                     "id": {
                         "type": "string"
                     },
-                    "workspace": {
-                        "$ref": "#/components/schemas/WorkspaceResource"
+                    "workspace_id": {
+                        "type": "string"
                     },
                     "status": {
                         "$ref": "#/components/schemas/ProvisioningStatus"
@@ -1066,6 +1091,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "error_message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "logs": {
                         "type": "object",
@@ -1143,10 +1174,11 @@
                 },
                 "required": [
                     "id",
-                    "workspace",
+                    "workspace_id",
                     "status",
                     "started_at",
                     "completed_at",
+                    "error_message",
                     "logs"
                 ],
                 "title": "ProvisioningResource"
@@ -1276,13 +1308,16 @@
                 "properties": {
                     "name": {
                         "type": "string",
+                        "minLength": 1,
                         "maxLength": 255
                     },
                     "private_key": {
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 100
                     },
                     "public_key": {
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 50
                     }
                 },
                 "required": [
@@ -1299,7 +1334,7 @@
                         "type": "string"
                     },
                     "workspace_id": {
-                        "type": "integer"
+                        "type": "string"
                     },
                     "name": {
                         "type": "string"
@@ -1333,7 +1368,7 @@
                     },
                     "default_workspace_id": {
                         "type": [
-                            "integer",
+                            "string",
                             "null"
                         ]
                     },

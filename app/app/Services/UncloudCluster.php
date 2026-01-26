@@ -2,11 +2,12 @@
 
 namespace App\Services;
 
-use App\Contracts\Cluster;
+use App\Contracts\ClusterClient;
 use App\Data\Cluster\Config;
 use App\Sdk\Uncloud\Uncloud;
+use GuzzleHttp\Promise\PromiseInterface;
 
-class UncloudCluster implements Cluster
+class UncloudCluster implements ClusterClient
 {
     private Uncloud $sdk;
 
@@ -27,7 +28,7 @@ class UncloudCluster implements Cluster
         return $this->sdk->deploy($config->services);
     }
 
-    public function nodes(): array
+    public function nodes(): PromiseInterface
     {
         return $this->sdk->machines();
     }

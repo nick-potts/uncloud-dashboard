@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('git_providers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->string('type'); // github, gitlab, bitbucket
             $table->string('app_id')->nullable();
             $table->text('credentials')->nullable(); // encrypted

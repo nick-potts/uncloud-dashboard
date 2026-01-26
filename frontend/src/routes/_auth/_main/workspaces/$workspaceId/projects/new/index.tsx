@@ -2,68 +2,71 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useTransition } from "react";
 import { CommandInput, CommandItem } from "@/components/ui/command";
+import { uuidv7 } from "uuidv7";
+import { toast } from "sonner";
 
 export const Route = createFileRoute(
-	"/_auth/_main/workspaces/$workspaceId/projects/new/",
+  "/_auth/_main/workspaces/$workspaceId/projects/new/",
 )({
-	component: RouteComponent,
+  component: RouteComponent,
 });
 
 function RouteComponent() {
-	const { db } = Route.useRouteContext();
-	const { workspaceId } = Route.useParams();
-	const nav = Route.useNavigate();
-	const router = useRouter();
-	const [isPending, startTransition] = useTransition();
+  const { db } = Route.useRouteContext();
+  const { workspaceId } = Route.useParams();
+  const nav = Route.useNavigate();
+  const [isPending, startTransition] = useTransition();
 
-	const createProject = () => {
-		startTransition(async () => {
-			const project = await db.actions.createProject({
-				path: { workspace: Number(workspaceId) },
-			});
-			await router.invalidate();
+  const createProject = () => {
+    startTransition(async () => {
+      const tnx = db.actions.createProject(workspaceId);
+      try {
+        const project = (await tnx.isPersisted.promise).mutations[0].modified;
+        await nav({
+          to: "/workspaces/$workspaceId/projects/$projectId/environments/$environmentId",
+          params: {
+            workspaceId: workspaceId,
+            projectId: project.id,
+            environmentId: project.default_environment_id,
+          },
+        });
+      } catch (e) {
+        console.log(e);
+        toast.error("Failed to create project");
+      }
+    });
+  };
 
-			await nav({
-				to: "/workspaces/$workspaceId/projects/$projectId/environments/$environmentId",
-				params: {
-					workspaceId: project.workspace.id.toString(),
-					projectId: project.id.toString(),
-					environmentId: project.default_environment.id.toString(),
-				},
-			});
-		});
-	};
-
-	return (
-		<>
-			<CommandInput placeholder="What would you like to deploy today?" />
-			<Route.Link to="./git">
-				<CommandItem>
-					GitHub Repository
-					<ArrowRight />
-				</CommandItem>
-			</Route.Link>
-			<Route.Link to="./database">
-				<CommandItem>
-					Database
-					<ArrowRight />
-				</CommandItem>
-			</Route.Link>
-			<Route.Link to="./template">
-				<CommandItem>
-					Template
-					<ArrowRight />
-				</CommandItem>
-			</Route.Link>
-			<Route.Link to="./image">
-				<CommandItem>
-					Docker Image
-					<ArrowRight />
-				</CommandItem>
-			</Route.Link>
-			<CommandItem onSelect={createProject} disabled={isPending}>
-				Empty Project
-			</CommandItem>
-		</>
-	);
+  return (
+    <>
+      <CommandInput placeholder="What would you like to deploy today?" />
+      <Route.Link to="./git">
+        <CommandItem>
+          GitHub Repository
+          <ArrowRight />
+        </CommandItem>
+      </Route.Link>
+      <Route.Link to="./database">
+        <CommandItem>
+          Database
+          <ArrowRight />
+        </CommandItem>
+      </Route.Link>
+      <Route.Link to="./template">
+        <CommandItem>
+          Template
+          <ArrowRight />
+        </CommandItem>
+      </Route.Link>
+      <Route.Link to="./image">
+        <CommandItem>
+          Docker Image
+          <ArrowRight />
+        </CommandItem>
+      </Route.Link>
+      <CommandItem onSelect={createProject} disabled={isPending}>
+        Empty Project
+      </CommandItem>
+    </>
+  );
 }

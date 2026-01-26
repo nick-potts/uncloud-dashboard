@@ -5,18 +5,6 @@ export type ClientOptions = {
 };
 
 /**
- * Environment
- */
-export type Environment = {
-    id: number;
-    workspace_id: number;
-    project_id: number;
-    name: string;
-    created_at: string | null;
-    updated_at: string | null;
-};
-
-/**
  * EnvironmentResource
  */
 export type EnvironmentResource = {
@@ -32,8 +20,9 @@ export type EnvironmentResource = {
  * ProjectCreateRequest
  */
 export type ProjectCreateRequest = {
-    workspace_id?: string;
-    name?: string;
+    maybe_name?: string;
+    id: string;
+    default_environment_id: string;
 };
 
 /**
@@ -41,10 +30,12 @@ export type ProjectCreateRequest = {
  */
 export type ProjectResource = {
     id: string;
-    workspace: WorkspaceResource;
-    environments: Array<EnvironmentResource>;
-    default_environment: Environment;
+    workspace_id: string;
+    default_environment_id: string | null;
     name: string;
+    services_count: number;
+    environments_count: number;
+    default_environment?: EnvironmentResource;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -62,10 +53,11 @@ export type ProvisioningCategoryResource = {
  */
 export type ProvisioningResource = {
     id: string;
-    workspace: WorkspaceResource;
+    workspace_id: string;
     status: ProvisioningStatus;
     started_at: string | null;
     completed_at: string | null;
+    error_message: string | null;
     logs: {
         connecting: ProvisioningCategoryResource | null;
         verifying: ProvisioningCategoryResource | null;
@@ -130,7 +122,7 @@ export type SshKeyCreateRequest = {
  */
 export type SshKeyResource = {
     id: string;
-    workspace_id: number;
+    workspace_id: string;
     name: string;
 };
 
@@ -142,7 +134,7 @@ export type UserResource = {
     name: string;
     email: string;
     email_verified_at: string | null;
-    default_workspace_id: number | null;
+    default_workspace_id: string | null;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -164,7 +156,7 @@ export type ListEnvironmentsData = {
         /**
          * The project ID
          */
-        project: number;
+        project: string;
     };
     query?: never;
     url: '/v1/projects/{project}/environments';
@@ -199,7 +191,7 @@ export type GetEnvironmentData = {
         /**
          * The environment ID
          */
-        environment: number;
+        environment: string;
     };
     query?: never;
     url: '/v1/environments/{environment}';
@@ -346,7 +338,7 @@ export type ListProjectsData = {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/projects';
@@ -376,12 +368,12 @@ export type ListProjectsResponses = {
 export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses];
 
 export type CreateProjectData = {
-    body?: ProjectCreateRequest;
+    body: ProjectCreateRequest;
     path: {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/projects';
@@ -431,7 +423,7 @@ export type GetProjectData = {
         /**
          * The project ID
          */
-        project: number;
+        project: string;
     };
     query?: never;
     url: '/v1/projects/{project}';
@@ -466,7 +458,7 @@ export type ListProvisioningsData = {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/provisionings';
@@ -497,15 +489,16 @@ export type ListProvisioningsResponse = ListProvisioningsResponses[keyof ListPro
 
 export type CreateProvisioningData = {
     body: {
+        id: string;
         host: string;
-        ssh_key_id: number;
+        ssh_key_id: string;
         ssh_user?: string;
     };
     path: {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/provisionings';
@@ -555,7 +548,7 @@ export type GetProvisioningData = {
         /**
          * The provisioning ID
          */
-        provisioning: number;
+        provisioning: string;
     };
     query?: never;
     url: '/v1/provisionings/{provisioning}';
@@ -590,7 +583,7 @@ export type ListSshKeysData = {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/ssh-keys';
@@ -625,7 +618,7 @@ export type CreateSshKeyData = {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/ssh-keys';
@@ -669,48 +662,13 @@ export type CreateSshKeyResponses = {
 
 export type CreateSshKeyResponse = CreateSshKeyResponses[keyof CreateSshKeyResponses];
 
-export type GetSshKeyData = {
-    body?: never;
-    path: {
-        /**
-         * The ssh key ID
-         */
-        sshKey: number;
-    };
-    query?: never;
-    url: '/v1/ssh-keys/{sshKey}';
-};
-
-export type GetSshKeyErrors = {
-    /**
-     * Not found
-     */
-    404: {
-        /**
-         * Error overview.
-         */
-        message: string;
-    };
-};
-
-export type GetSshKeyError = GetSshKeyErrors[keyof GetSshKeyErrors];
-
-export type GetSshKeyResponses = {
-    /**
-     * `SshKeyResource`
-     */
-    200: SshKeyResource;
-};
-
-export type GetSshKeyResponse = GetSshKeyResponses[keyof GetSshKeyResponses];
-
 export type DeleteSshKeyData = {
     body?: never;
     path: {
         /**
          * The ssh key ID
          */
-        sshKey: number;
+        sshKey: string;
     };
     query?: never;
     url: '/v1/ssh-keys/{sshKey}';
@@ -739,13 +697,48 @@ export type DeleteSshKeyResponses = {
 
 export type DeleteSshKeyResponse = DeleteSshKeyResponses[keyof DeleteSshKeyResponses];
 
+export type GetSshKeyData = {
+    body?: never;
+    path: {
+        /**
+         * The ssh key ID
+         */
+        sshKey: string;
+    };
+    query?: never;
+    url: '/v1/ssh-keys/{sshKey}';
+};
+
+export type GetSshKeyErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+};
+
+export type GetSshKeyError = GetSshKeyErrors[keyof GetSshKeyErrors];
+
+export type GetSshKeyResponses = {
+    /**
+     * `SshKeyResource`
+     */
+    200: SshKeyResource;
+};
+
+export type GetSshKeyResponse = GetSshKeyResponses[keyof GetSshKeyResponses];
+
 export type ListServersData = {
     body?: never;
     path: {
         /**
          * The workspace ID
          */
-        workspace: number;
+        workspace: string;
     };
     query?: never;
     url: '/v1/workspaces/{workspace}/servers';
@@ -780,7 +773,7 @@ export type ListServicesData = {
         /**
          * The environment ID
          */
-        environment: number;
+        environment: string;
     };
     query?: never;
     url: '/v1/environments/{environment}/services';
@@ -813,12 +806,12 @@ export type CreateServiceData = {
     body: ServiceCreateRequest;
     path: {
         /**
-         * The user ID
+         * The environment ID
          */
-        user: number;
+        environment: string;
     };
     query?: never;
-    url: '/v1/environments/{user}/services';
+    url: '/v1/environments/{environment}/services';
 };
 
 export type CreateServiceErrors = {
@@ -865,7 +858,7 @@ export type GetServiceData = {
         /**
          * The service ID
          */
-        service: number;
+        service: string;
     };
     query?: never;
     url: '/v1/services/{service}';

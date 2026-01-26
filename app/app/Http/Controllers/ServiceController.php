@@ -9,7 +9,6 @@ use App\Models\Environment;
 use App\Models\Service;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
-use Illuminate\Container\Attributes\Authenticated;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 #[Group('Service')]
@@ -32,7 +31,7 @@ class ServiceController extends Controller
      * Creates a new service in an environment.
      */
     #[Endpoint(operationId: 'createService')]
-    public function store(#[Authenticated] $user, Environment $environment, ServiceCreateRequest $request, ServiceCreateAction $action): ServiceResource
+    public function store(Environment $environment, ServiceCreateRequest $request, ServiceCreateAction $action): ServiceResource
     {
         $service = $action(
             environment: $environment,

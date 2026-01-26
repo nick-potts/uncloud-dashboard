@@ -21,13 +21,13 @@ class ServerController extends Controller
     #[Endpoint(operationId: 'listServers')]
     public function index(#[Authenticated] User $user, Workspace $workspace): AnonymousResourceCollection
     {
-        $cluster = $workspace->cluster();
+        $client = $workspace->cluster?->client();
 
-        if ($cluster === null) {
+        if ($client === null) {
             return ServerResource::collection([]);
         }
 
-        $nodes = $cluster->nodes();
+        $nodes = $client->nodes()->wait();
 
         return ServerResource::collection($nodes);
     }

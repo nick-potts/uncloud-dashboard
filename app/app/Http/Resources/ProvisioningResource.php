@@ -29,10 +29,11 @@ class ProvisioningResource extends JsonResource
 
         return [
             'id' => (string) $this->id,
-            'workspace' => WorkspaceResource::make($this->workspace),
+            'workspace_id' => (string) $this->workspace_id,
             'status' => $this->status,
             'started_at' => $this->started_at,
             'completed_at' => $this->completed_at,
+            'error_message' => $this->error_message,
             'logs' => [
                 'connecting' => $getCategory('connecting'),
                 'verifying' => $getCategory('verifying'),
