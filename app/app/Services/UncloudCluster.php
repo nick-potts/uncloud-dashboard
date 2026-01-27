@@ -32,4 +32,22 @@ class UncloudCluster implements ClusterClient
     {
         return $this->sdk->machines();
     }
+
+    public function addNode(
+        string $host,
+        string $sshKey,
+        ?string $name = null,
+        ?string $user = null,
+        ?int $port = null,
+        ?string $publicIP = null,
+    ): void {
+        $this->sdk->provisionMachine(
+            host: $host,
+            name: $name,
+            user: $user,
+            port: $port,
+            sshKey: $sshKey,
+            publicIP: $publicIP,
+        );
+    }
 }

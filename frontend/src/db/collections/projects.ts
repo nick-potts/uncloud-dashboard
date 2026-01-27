@@ -1,9 +1,8 @@
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { createCollection } from "@tanstack/react-db";
 import type { QueryClient } from "@tanstack/react-query";
-import { createProject, liveListProjects } from "@/api/sdk.gen";
+import { liveListProjects } from "@/api/sdk.gen";
 import type { ProjectResource } from "@/api/types.gen";
-import type { EnvironmentCollection } from "./environments";
 
 export function createProjectsCollection(queryClient: QueryClient) {
   return createCollection(

@@ -126,7 +126,7 @@ function StageItem({
     if (preRef.current) {
       preRef.current.scrollTop = preRef.current.scrollHeight;
     }
-  }, [log?.output]);
+  }, []);
 
   return (
     <div className="flex items-start gap-3">

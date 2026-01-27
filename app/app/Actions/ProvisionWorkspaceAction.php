@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\ProvisioningStatus;
+use App\Jobs\AddServerJob;
 use App\Jobs\InitClusterJob;
 use App\Models\Provisioning;
 use App\Models\SshKey;
@@ -21,17 +22,21 @@ class ProvisionWorkspaceAction
             'status' => ProvisioningStatus::Pending,
         ]);
 
-        //        if ($workspace->cluster()) {
-        // TODO: add server
-        //        } else {
-        // TODO: make the init cancel auto if its alreayd in progress.
-        InitClusterJob::dispatch(
-            $provisioning,
-            $host,
-            $sshKey->private_key,
-            $sshUser,
-        );
-        //        }
+        if ($workspace->cluster?->isAvailable()) {
+            AddServerJob::dispatch(
+                $provisioning,
+                $host,
+                $sshKey->private_key,
+                $sshUser,
+            );
+        } else {
+            InitClusterJob::dispatch(
+                $provisioning,
+                $host,
+                $sshKey->private_key,
+                $sshUser,
+            );
+        }
 
         return $provisioning;
     }

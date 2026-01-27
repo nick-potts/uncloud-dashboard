@@ -4,17 +4,17 @@
         "codex",
         "cursor",
         "gemini",
-        "opencode",
-        "phpstorm"
+        "opencode"
     ],
-    "editors": [
-        "claude_code",
-        "codex",
-        "cursor",
-        "gemini",
-        "opencode",
-        "phpstorm",
-        "vscode"
+    "guidelines": true,
+    "herd_mcp": true,
+    "mcp": true,
+    "packages": [
+        "saloonphp/laravel-plugin"
     ],
-    "guidelines": []
+    "sail": false,
+    "skills": [
+        "pest-testing",
+        "tailwindcss-development"
+    ]
 }

@@ -5,6 +5,54 @@ export type ClientOptions = {
 };
 
 /**
+ * CanvasNodeResource
+ */
+export type CanvasNodeResource = {
+    id: string;
+    type: CanvasableType;
+    canvasable_id: string;
+    x: number;
+    y: number;
+    height: NodeDimentions;
+    width: NodeDimentions;
+    created_at: string | null;
+    updated_at: string | null;
+};
+
+/**
+ * CanvasNodeStoreRequest
+ */
+export type CanvasNodeStoreRequest = {
+    id?: string;
+    x: number;
+    y: number;
+};
+
+/**
+ * CanvasNodeUpdateRequest
+ */
+export type CanvasNodeUpdateRequest = {
+    x?: number;
+    y?: number;
+};
+
+/**
+ * CanvasableType
+ */
+export type CanvasableType = 'service';
+
+/**
+ * ClusterResource
+ */
+export type ClusterResource = {
+    id: string;
+    name: string;
+    status: string;
+    created_at: string | null;
+    updated_at: string | null;
+};
+
+/**
  * EnvironmentResource
  */
 export type EnvironmentResource = {
@@ -15,6 +63,11 @@ export type EnvironmentResource = {
     created_at: string | null;
     updated_at: string | null;
 };
+
+/**
+ * NodeDimentions
+ */
+export type NodeDimentions = 250 | 140;
 
 /**
  * ProjectCreateRequest
@@ -78,17 +131,24 @@ export type ProvisioningStatus = 'pending' | 'running' | 'completed' | 'failed';
  */
 export type ServerResource = {
     id: string;
+    machine_id: string;
+    cluster_id: string;
     name: string;
     public_ip: string | null;
     management_ip: string | null;
     subnet: string | null;
     status: string;
+    ssh_key_id: string | null;
+    ssh_user: string;
+    created_at: string | null;
+    updated_at: string | null;
 };
 
 /**
  * ServiceCreateRequest
  */
 export type ServiceCreateRequest = {
+    id: string;
     environment_id: string;
     name?: string;
 };
@@ -103,7 +163,11 @@ export type ServiceResource = {
     workspace_id: string;
     name: string;
     status: string;
-    schema: Array<unknown>;
+    schema: {
+        [key: string]: {
+            [key: string]: unknown;
+        };
+    };
     created_at: string | null;
     updated_at: string | null;
 };
@@ -146,9 +210,180 @@ export type WorkspaceResource = {
     id: string;
     name: string;
     avatar: string | null;
+    cluster?: ClusterResource;
     created_at: string | null;
     updated_at: string | null;
 };
+
+export type ListCanvasNodesData = {
+    body?: never;
+    path: {
+        /**
+         * The service ID
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/v1/services/{service}/canvas-nodes';
+};
+
+export type ListCanvasNodesErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+};
+
+export type ListCanvasNodesError = ListCanvasNodesErrors[keyof ListCanvasNodesErrors];
+
+export type ListCanvasNodesResponses = {
+    /**
+     * Array of `CanvasNodeResource`
+     */
+    200: Array<CanvasNodeResource>;
+};
+
+export type ListCanvasNodesResponse = ListCanvasNodesResponses[keyof ListCanvasNodesResponses];
+
+export type StoreCanvasNodeData = {
+    body: CanvasNodeStoreRequest;
+    path: {
+        /**
+         * The service ID
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/v1/services/{service}/canvas-nodes';
+};
+
+export type StoreCanvasNodeErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * Validation error
+     */
+    422: {
+        /**
+         * Errors overview.
+         */
+        message: string;
+        /**
+         * A detailed description of each field that failed validation.
+         */
+        errors: {
+            [key: string]: Array<string>;
+        };
+    };
+};
+
+export type StoreCanvasNodeError = StoreCanvasNodeErrors[keyof StoreCanvasNodeErrors];
+
+export type StoreCanvasNodeResponses = {
+    /**
+     * `CanvasNodeResource`
+     */
+    200: CanvasNodeResource;
+};
+
+export type StoreCanvasNodeResponse = StoreCanvasNodeResponses[keyof StoreCanvasNodeResponses];
+
+export type GetCanvasNodeData = {
+    body?: never;
+    path: {
+        /**
+         * The canvas node ID
+         */
+        canvasNode: string;
+    };
+    query?: never;
+    url: '/v1/canvas-nodes/{canvasNode}';
+};
+
+export type GetCanvasNodeErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+};
+
+export type GetCanvasNodeError = GetCanvasNodeErrors[keyof GetCanvasNodeErrors];
+
+export type GetCanvasNodeResponses = {
+    /**
+     * `CanvasNodeResource`
+     */
+    200: CanvasNodeResource;
+};
+
+export type GetCanvasNodeResponse = GetCanvasNodeResponses[keyof GetCanvasNodeResponses];
+
+export type UpdateCanvasNodeData = {
+    body?: CanvasNodeUpdateRequest;
+    path: {
+        /**
+         * The canvas node ID
+         */
+        canvasNode: string;
+    };
+    query?: never;
+    url: '/v1/canvas-nodes/{canvasNode}';
+};
+
+export type UpdateCanvasNodeErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * Validation error
+     */
+    422: {
+        /**
+         * Errors overview.
+         */
+        message: string;
+        /**
+         * A detailed description of each field that failed validation.
+         */
+        errors: {
+            [key: string]: Array<string>;
+        };
+    };
+};
+
+export type UpdateCanvasNodeError = UpdateCanvasNodeErrors[keyof UpdateCanvasNodeErrors];
+
+export type UpdateCanvasNodeResponses = {
+    /**
+     * `CanvasNodeResource`
+     */
+    200: CanvasNodeResource;
+};
+
+export type UpdateCanvasNodeResponse = UpdateCanvasNodeResponses[keyof UpdateCanvasNodeResponses];
 
 export type ListEnvironmentsData = {
     body?: never;
@@ -331,6 +566,22 @@ export type LiveListServersResponses = {
 };
 
 export type LiveListServersResponse = LiveListServersResponses[keyof LiveListServersResponses];
+
+export type LiveListCanvasNodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/live/canvas-nodes';
+};
+
+export type LiveListCanvasNodesResponses = {
+    /**
+     * Array of `CanvasNodeResource`
+     */
+    200: Array<CanvasNodeResource>;
+};
+
+export type LiveListCanvasNodesResponse = LiveListCanvasNodesResponses[keyof LiveListCanvasNodesResponses];
 
 export type ListProjectsData = {
     body?: never;
@@ -767,6 +1018,63 @@ export type ListServersResponses = {
 
 export type ListServersResponse = ListServersResponses[keyof ListServersResponses];
 
+export type UpdateServerData = {
+    body: {
+        id: string;
+        ssh_key_id?: string;
+    };
+    path: {
+        /**
+         * The workspace ID
+         */
+        workspace: string;
+        /**
+         * The server ID
+         */
+        server: string;
+    };
+    query?: never;
+    url: '/v1/workspaces/{workspace}/servers/{server}/update';
+};
+
+export type UpdateServerErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * Validation error
+     */
+    422: {
+        /**
+         * Errors overview.
+         */
+        message: string;
+        /**
+         * A detailed description of each field that failed validation.
+         */
+        errors: {
+            [key: string]: Array<string>;
+        };
+    };
+};
+
+export type UpdateServerError = UpdateServerErrors[keyof UpdateServerErrors];
+
+export type UpdateServerResponses = {
+    /**
+     * `ProvisioningResource`
+     */
+    200: ProvisioningResource;
+};
+
+export type UpdateServerResponse = UpdateServerResponses[keyof UpdateServerResponses];
+
 export type ListServicesData = {
     body?: never;
     path: {
@@ -851,6 +1159,41 @@ export type CreateServiceResponses = {
 };
 
 export type CreateServiceResponse = CreateServiceResponses[keyof CreateServiceResponses];
+
+export type DestroyServiceData = {
+    body?: never;
+    path: {
+        /**
+         * The service ID
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/v1/services/{service}';
+};
+
+export type DestroyServiceErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+};
+
+export type DestroyServiceError = DestroyServiceErrors[keyof DestroyServiceErrors];
+
+export type DestroyServiceResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DestroyServiceResponse = DestroyServiceResponses[keyof DestroyServiceResponses];
 
 export type GetServiceData = {
     body?: never;

@@ -10,6 +10,7 @@ use App\Sdk\Uncloud\Requests\Health;
 use App\Sdk\Uncloud\Requests\HealthResponse;
 use App\Sdk\Uncloud\Requests\ListMachines;
 use App\Sdk\Uncloud\Requests\ListServices;
+use App\Sdk\Uncloud\Requests\ProvisionMachine;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
 use Saloon\Http\Response;
@@ -86,5 +87,25 @@ class Uncloud extends Connector
     public function health(): HealthResponse
     {
         return $this->send(new Health)->dto();
+    }
+
+    public function provisionMachine(
+        string $host,
+        ?string $name = null,
+        ?string $user = null,
+        ?int $port = null,
+        ?string $sshKey = null,
+        ?string $keyPath = null,
+        ?string $publicIP = null,
+    ): void {
+        $this->send(new ProvisionMachine(
+            host: $host,
+            name: $name,
+            user: $user,
+            port: $port,
+            sshKey: $sshKey,
+            keyPath: $keyPath,
+            publicIP: $publicIP,
+        ));
     }
 }

@@ -1,4 +1,4 @@
-import { createOptimisticAction, Transaction } from "@tanstack/react-db";
+import { createOptimisticAction, type Transaction } from "@tanstack/react-db";
 import { createProvisioning } from "@/api/sdk.gen";
 import type {
   CreateProvisioningData,

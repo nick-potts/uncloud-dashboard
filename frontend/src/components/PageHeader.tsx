@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import {type LinkProps} from '@tanstack/react-router'
+import type {LinkProps} from '@tanstack/react-router'
 
 type PageHeaderProps = {
 	title: string;

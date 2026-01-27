@@ -3,6 +3,45 @@
 import { z } from 'zod';
 
 /**
+ * CanvasNodeStoreRequest
+ */
+export const zCanvasNodeStoreRequest = z.object({
+    id: z.optional(z.uuid()),
+    x: z.number(),
+    y: z.number()
+});
+
+/**
+ * CanvasNodeUpdateRequest
+ */
+export const zCanvasNodeUpdateRequest = z.object({
+    x: z.optional(z.number()),
+    y: z.optional(z.number())
+});
+
+/**
+ * CanvasableType
+ */
+export const zCanvasableType = z.enum(['service']);
+
+/**
+ * ClusterResource
+ */
+export const zClusterResource = z.object({
+    id: z.string(),
+    name: z.string(),
+    status: z.string(),
+    created_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    updated_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ])
+});
+
+/**
  * EnvironmentResource
  */
 export const zEnvironmentResource = z.object({
@@ -10,6 +49,32 @@ export const zEnvironmentResource = z.object({
     workspace_id: z.string(),
     project_id: z.string(),
     name: z.string(),
+    created_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    updated_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ])
+});
+
+/**
+ * NodeDimentions
+ */
+export const zNodeDimentions = z.union([z.literal(250), z.literal(140)]);
+
+/**
+ * CanvasNodeResource
+ */
+export const zCanvasNodeResource = z.object({
+    id: z.string(),
+    type: zCanvasableType,
+    canvasable_id: z.string(),
+    x: z.int(),
+    y: z.int(),
+    height: zNodeDimentions,
+    width: zNodeDimentions,
     created_at: z.union([
         z.iso.datetime(),
         z.null()
@@ -123,6 +188,8 @@ export const zProvisioningResource = z.object({
  */
 export const zServerResource = z.object({
     id: z.string(),
+    machine_id: z.string(),
+    cluster_id: z.string(),
     name: z.string(),
     public_ip: z.union([
         z.string(),
@@ -136,13 +203,27 @@ export const zServerResource = z.object({
         z.string(),
         z.null()
     ]),
-    status: z.string()
+    status: z.string(),
+    ssh_key_id: z.union([
+        z.string(),
+        z.null()
+    ]),
+    ssh_user: z.string(),
+    created_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    updated_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ])
 });
 
 /**
  * ServiceCreateRequest
  */
 export const zServiceCreateRequest = z.object({
+    id: z.uuid(),
     environment_id: z.string(),
     name: z.optional(z.string().max(255))
 });
@@ -157,7 +238,7 @@ export const zServiceResource = z.object({
     workspace_id: z.string(),
     name: z.string(),
     status: z.string(),
-    schema: z.array(z.unknown()),
+    schema: z.record(z.string(), z.record(z.string(), z.unknown())),
     created_at: z.union([
         z.iso.datetime(),
         z.null()
@@ -173,8 +254,8 @@ export const zServiceResource = z.object({
  */
 export const zSshKeyCreateRequest = z.object({
     name: z.string().min(1).max(255),
-    private_key: z.string().min(100),
-    public_key: z.string().min(50)
+    private_key: z.string().min(100).regex(/^-----BEGIN (OPENSSH|RSA|DSA|EC|ENCRYPTED) PRIVATE KEY-----/),
+    public_key: z.string().min(50).regex(/^(ssh-rsa|ssh-ed25519|ssh-dss|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) /)
 });
 
 /**
@@ -221,6 +302,7 @@ export const zWorkspaceResource = z.object({
         z.string(),
         z.null()
     ]),
+    cluster: z.optional(zClusterResource),
     created_at: z.union([
         z.iso.datetime(),
         z.null()
@@ -230,6 +312,58 @@ export const zWorkspaceResource = z.object({
         z.null()
     ])
 });
+
+export const zListCanvasNodesData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        service: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Array of `CanvasNodeResource`
+ */
+export const zListCanvasNodesResponse = z.array(zCanvasNodeResource);
+
+export const zStoreCanvasNodeData = z.object({
+    body: zCanvasNodeStoreRequest,
+    path: z.object({
+        service: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * `CanvasNodeResource`
+ */
+export const zStoreCanvasNodeResponse = zCanvasNodeResource;
+
+export const zGetCanvasNodeData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        canvasNode: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * `CanvasNodeResource`
+ */
+export const zGetCanvasNodeResponse = zCanvasNodeResource;
+
+export const zUpdateCanvasNodeData = z.object({
+    body: z.optional(zCanvasNodeUpdateRequest),
+    path: z.object({
+        canvasNode: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * `CanvasNodeResource`
+ */
+export const zUpdateCanvasNodeResponse = zCanvasNodeResource;
 
 export const zListEnvironmentsData = z.object({
     body: z.optional(z.never()),
@@ -333,6 +467,17 @@ export const zLiveListServersData = z.object({
  * Array of `ServerResource`
  */
 export const zLiveListServersResponse = z.array(zServerResource);
+
+export const zLiveListCanvasNodesData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Array of `CanvasNodeResource`
+ */
+export const zLiveListCanvasNodesResponse = z.array(zCanvasNodeResource);
 
 export const zListProjectsData = z.object({
     body: z.optional(z.never()),
@@ -482,6 +627,23 @@ export const zListServersData = z.object({
  */
 export const zListServersResponse = z.array(z.string());
 
+export const zUpdateServerData = z.object({
+    body: z.object({
+        id: z.uuid(),
+        ssh_key_id: z.optional(z.uuid())
+    }),
+    path: z.object({
+        workspace: z.uuid(),
+        server: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * `ProvisioningResource`
+ */
+export const zUpdateServerResponse = zProvisioningResource;
+
 export const zListServicesData = z.object({
     body: z.optional(z.never()),
     path: z.object({
@@ -507,6 +669,19 @@ export const zCreateServiceData = z.object({
  * `ServiceResource`
  */
 export const zCreateServiceResponse = zServiceResource;
+
+export const zDestroyServiceData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        service: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * No content
+ */
+export const zDestroyServiceResponse = z.void();
 
 export const zGetServiceData = z.object({
     body: z.optional(z.never()),

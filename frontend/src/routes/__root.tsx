@@ -12,6 +12,7 @@ import type Echo from "laravel-echo";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 import { Toaster } from "sonner";
+import {HeaderPortalProvider} from "@/components/HeaderPortal.tsx";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -51,7 +52,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+      <HeaderPortalProvider>
         <ReactFlowProvider>{children}</ReactFlowProvider>
+      </HeaderPortalProvider>
         <Toaster />
         <TanStackDevtools
           config={{

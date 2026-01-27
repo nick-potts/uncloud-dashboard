@@ -27,4 +27,16 @@ interface ClusterClient
      * @return PromiseInterface<MachineConfig[]>
      */
     public function nodes(): PromiseInterface;
+
+    /**
+     * Add a node to the cluster via SSH provisioning.
+     */
+    public function addNode(
+        string $host,
+        string $sshKey,
+        ?string $name = null,
+        ?string $user = null,
+        ?int $port = null,
+        ?string $publicIP = null,
+    ): void;
 }

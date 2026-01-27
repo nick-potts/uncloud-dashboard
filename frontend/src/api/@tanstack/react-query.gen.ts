@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createProject, createProvisioning, createService, createSshKey, deleteSshKey, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options } from '../sdk.gen';
-import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, DeleteSshKeyData, DeleteSshKeyError, DeleteSshKeyResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse } from '../types.gen';
+import { createProject, createProvisioning, createService, createSshKey, deleteSshKey, destroyService, getCanvasNode, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listCanvasNodes, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListCanvasNodes, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options, storeCanvasNode, updateCanvasNode, updateServer } from '../sdk.gen';
+import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, DeleteSshKeyData, DeleteSshKeyError, DeleteSshKeyResponse, DestroyServiceData, DestroyServiceError, DestroyServiceResponse, GetCanvasNodeData, GetCanvasNodeError, GetCanvasNodeResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListCanvasNodesData, ListCanvasNodesError, ListCanvasNodesResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListCanvasNodesData, LiveListCanvasNodesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse, StoreCanvasNodeData, StoreCanvasNodeError, StoreCanvasNodeResponse, UpdateCanvasNodeData, UpdateCanvasNodeError, UpdateCanvasNodeResponse, UpdateServerData, UpdateServerError, UpdateServerResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -37,6 +37,84 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
         params.query = options.query;
     }
     return [params];
+};
+
+export const listCanvasNodesQueryKey = (options: Options<ListCanvasNodesData>) => createQueryKey('listCanvasNodes', options);
+
+/**
+ * List canvas nodes for a service
+ *
+ * Returns all canvas nodes for a service.
+ */
+export const listCanvasNodesOptions = (options: Options<ListCanvasNodesData>) => queryOptions<ListCanvasNodesResponse, ListCanvasNodesError, ListCanvasNodesResponse, ReturnType<typeof listCanvasNodesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCanvasNodes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCanvasNodesQueryKey(options)
+});
+
+/**
+ * Create or update canvas node
+ *
+ * Creates a new canvas node or updates an existing one if ID is provided.
+ */
+export const storeCanvasNodeMutation = (options?: Partial<Options<StoreCanvasNodeData>>): UseMutationOptions<StoreCanvasNodeResponse, StoreCanvasNodeError, Options<StoreCanvasNodeData>> => {
+    const mutationOptions: UseMutationOptions<StoreCanvasNodeResponse, StoreCanvasNodeError, Options<StoreCanvasNodeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await storeCanvasNode({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getCanvasNodeQueryKey = (options: Options<GetCanvasNodeData>) => createQueryKey('getCanvasNode', options);
+
+/**
+ * Get canvas node
+ *
+ * Returns a single canvas node by ID.
+ */
+export const getCanvasNodeOptions = (options: Options<GetCanvasNodeData>) => queryOptions<GetCanvasNodeResponse, GetCanvasNodeError, GetCanvasNodeResponse, ReturnType<typeof getCanvasNodeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCanvasNode({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCanvasNodeQueryKey(options)
+});
+
+/**
+ * Update canvas node
+ *
+ * Updates an existing canvas node's position or dimensions.
+ */
+export const updateCanvasNodeMutation = (options?: Partial<Options<UpdateCanvasNodeData>>): UseMutationOptions<UpdateCanvasNodeResponse, UpdateCanvasNodeError, Options<UpdateCanvasNodeData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCanvasNodeResponse, UpdateCanvasNodeError, Options<UpdateCanvasNodeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCanvasNode({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const listEnvironmentsQueryKey = (options: Options<ListEnvironmentsData>) => createQueryKey('listEnvironments', options);
@@ -204,7 +282,7 @@ export const liveListServersQueryKey = (options?: Options<LiveListServersData>) 
 /**
  * List all servers (live)
  *
- * Returns all servers/nodes from all workspace clusters.
+ * Returns all servers/nodes from all workspace clusters, synced from the cluster API.
  */
 export const liveListServersOptions = (options?: Options<LiveListServersData>) => queryOptions<LiveListServersResponse, DefaultError, LiveListServersResponse, ReturnType<typeof liveListServersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -217,6 +295,26 @@ export const liveListServersOptions = (options?: Options<LiveListServersData>) =
         return data;
     },
     queryKey: liveListServersQueryKey(options)
+});
+
+export const liveListCanvasNodesQueryKey = (options?: Options<LiveListCanvasNodesData>) => createQueryKey('liveListCanvasNodes', options);
+
+/**
+ * List all canvas nodes (live)
+ *
+ * Returns all canvas nodes across all workspaces.
+ */
+export const liveListCanvasNodesOptions = (options?: Options<LiveListCanvasNodesData>) => queryOptions<LiveListCanvasNodesResponse, DefaultError, LiveListCanvasNodesResponse, ReturnType<typeof liveListCanvasNodesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await liveListCanvasNodes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: liveListCanvasNodesQueryKey(options)
 });
 
 export const listProjectsQueryKey = (options: Options<ListProjectsData>) => createQueryKey('listProjects', options);
@@ -420,7 +518,7 @@ export const listServersQueryKey = (options: Options<ListServersData>) => create
 /**
  * List servers
  *
- * Returns all servers in a workspace cluster.
+ * Returns all servers in a workspace cluster, synced from the cluster API.
  */
 export const listServersOptions = (options: Options<ListServersData>) => queryOptions<ListServersResponse, ListServersError, ListServersResponse, ReturnType<typeof listServersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -434,6 +532,25 @@ export const listServersOptions = (options: Options<ListServersData>) => queryOp
     },
     queryKey: listServersQueryKey(options)
 });
+
+/**
+ * Update server
+ *
+ * Triggers an update on a server by running provision-cluster-remote.sh.
+ */
+export const updateServerMutation = (options?: Partial<Options<UpdateServerData>>): UseMutationOptions<UpdateServerResponse, UpdateServerError, Options<UpdateServerData>> => {
+    const mutationOptions: UseMutationOptions<UpdateServerResponse, UpdateServerError, Options<UpdateServerData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateServer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const listServicesQueryKey = (options: Options<ListServicesData>) => createQueryKey('listServices', options);
 
@@ -464,6 +581,25 @@ export const createServiceMutation = (options?: Partial<Options<CreateServiceDat
     const mutationOptions: UseMutationOptions<CreateServiceResponse, CreateServiceError, Options<CreateServiceData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createService({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete service
+ *
+ * Deletes a service and its associated canvas nodes.
+ */
+export const destroyServiceMutation = (options?: Partial<Options<DestroyServiceData>>): UseMutationOptions<DestroyServiceResponse, DestroyServiceError, Options<DestroyServiceData>> => {
+    const mutationOptions: UseMutationOptions<DestroyServiceResponse, DestroyServiceError, Options<DestroyServiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await destroyService({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

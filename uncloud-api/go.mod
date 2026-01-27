@@ -11,7 +11,7 @@ require (
 	google.golang.org/grpc v1.74.2
 )
 
-replace github.com/psviderski/uncloud => github.com/nick-potts/uncloud v0.16.1-0.20260125110840-a275d517507a
+replace github.com/psviderski/uncloud => github.com/nick-potts/uncloud v0.16.1-0.20260125112749-cc62bed3a442
 
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect

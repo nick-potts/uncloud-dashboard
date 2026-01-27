@@ -37,7 +37,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { zCreateSshKeyData } from "@/api/zod.gen";
 
 export const Route = createFileRoute(
   "/_auth/_main/workspaces/$workspaceId/_main/settings/ssh-keys",
@@ -55,7 +54,7 @@ function SshKeysPage() {
     (q) =>
       q
         .from({ sshKey: db.sshKeys })
-        .where(({ sshKey }) => eq(sshKey.workspace_id, Number(workspaceId))),
+        .where(({ sshKey }) => eq(sshKey.workspace_id, workspaceId)),
     [workspaceId],
   );
 
@@ -77,11 +76,12 @@ function SshKeysPage() {
     },
     onSubmit: async ({ value }) => {
       const result = await submitAction(
-        () => db.actions.createSshKey({
-          path: { workspace: Number(workspaceId) },
-          body: value,
-        }),
-        form
+        () =>
+          db.actions.createSshKey({
+            path: { workspace: workspaceId },
+            body: value,
+          }),
+        form,
       );
       if (result.success) {
         setDialogOpen(false);

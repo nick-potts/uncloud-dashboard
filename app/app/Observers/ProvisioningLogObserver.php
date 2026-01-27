@@ -8,6 +8,6 @@ class ProvisioningLogObserver
 {
     public function created(ProvisioningLog $log): void
     {
-        $log->provisioning->broadcastUpdated();
+        $log->provisioning->broadcastUpdatedDebounced(1);
     }
 }

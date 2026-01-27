@@ -86,7 +86,7 @@ if "${INSTALL_BIN_DIR}/uc" machine list > /dev/null 2>&1; then
     log "Cluster already initialized"
 else
     progress "Initializing cluster infrastructure..."
-    stream_cmd "${INSTALL_BIN_DIR}/uc" machine init root@localhost -i "$bootstrap_key"
+    stream_cmd "${INSTALL_BIN_DIR}/uc" machine init --yes root@localhost -i "$bootstrap_key"
     log "Cluster initialized"
 fi
 
@@ -103,20 +103,17 @@ else
     progress "Deploying ${UNCLOUD_API_CONTAINER}..."
 fi
 
-# Ensure Caddy reverse proxy is deployed for HTTPS routing
-if "${INSTALL_BIN_DIR}/uc" service inspect caddy > /dev/null 2>&1; then
-    log "Caddy already deployed"
-else
-    progress "Deploying Caddy reverse proxy..."
-    stream_cmd bash -c "yes | ${INSTALL_BIN_DIR}/uc caddy deploy"
-    log "Caddy deployed"
-fi
+# Deploy Caddy reverse proxy for HTTPS routing
+progress "Deploying Caddy reverse proxy..."
+stream_cmd bash -c "yes | ${INSTALL_BIN_DIR}/uc caddy deploy"
+log "Caddy deployed"
 
 stream_cmd "${INSTALL_BIN_DIR}/uc" run \
     --name "$UNCLOUD_API_CONTAINER" \
     --pull always \
     -p 8080/https \
     -e "UNCLOUD_API_KEY=${UNCLOUD_API_KEY}" \
+    --mode global \
     -v /run/uncloud/uncloud.sock:/run/uncloud/uncloud.sock \
     "$UNCLOUD_API_IMAGE"
 log "API service deployed"

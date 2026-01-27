@@ -20,6 +20,7 @@ import { Route as AuthMainWorkspacesWorkspaceIdMainIndexRouteImport } from './ro
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/route'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/route'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/route'
+import { Route as AuthMainWorkspacesWorkspaceIdMainServersRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/servers/route'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsNewIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/new/index'
 import { Route as AuthMainWorkspacesWorkspaceIdMainSettingsIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/settings/index'
 import { Route as AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/_main/servers/index'
@@ -105,6 +106,12 @@ const AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
   } as any)
+const AuthMainWorkspacesWorkspaceIdMainServersRouteRoute =
+  AuthMainWorkspacesWorkspaceIdMainServersRouteRouteImport.update({
+    id: '/servers',
+    path: '/servers',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+  } as any)
 const AuthMainWorkspacesWorkspaceIdProjectsNewIndexRoute =
   AuthMainWorkspacesWorkspaceIdProjectsNewIndexRouteImport.update({
     id: '/',
@@ -119,9 +126,9 @@ const AuthMainWorkspacesWorkspaceIdMainSettingsIndexRoute =
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainServersIndexRoute =
   AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport.update({
-    id: '/servers/',
-    path: '/servers/',
-    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainServersRouteRoute,
   } as any)
 const AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRoute =
   AuthMainWorkspacesWorkspaceIdProjectsNewTemplateRouteImport.update({
@@ -161,9 +168,9 @@ const AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute =
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute =
   AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteImport.update({
-    id: '/servers/$serverId',
-    path: '/servers/$serverId',
-    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainRouteRoute,
+    id: '/$serverId',
+    path: '/$serverId',
+    getParentRoute: () => AuthMainWorkspacesWorkspaceIdMainServersRouteRoute,
   } as any)
 const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute =
   AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteImport.update(
@@ -294,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId': typeof AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren
   '/workspaces/new': typeof AuthMainWorkspacesNewRoute
   '/workspaces/$workspaceId/projects': typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
+  '/workspaces/$workspaceId/servers': typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/$projectId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/new': typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren
@@ -357,6 +365,7 @@ export interface FileRoutesById {
   '/_auth/_main/workspaces/new': typeof AuthMainWorkspacesNewRoute
   '/_auth/_main/workspaces/$workspaceId/_main': typeof AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects': typeof AuthMainWorkspacesWorkspaceIdProjectsRouteRouteWithChildren
+  '/_auth/_main/workspaces/$workspaceId/_main/servers': typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/_main/settings': typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects/new': typeof AuthMainWorkspacesWorkspaceIdProjectsNewRouteRouteWithChildren
@@ -394,6 +403,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/workspaces/new'
     | '/workspaces/$workspaceId/projects'
+    | '/workspaces/$workspaceId/servers'
     | '/workspaces/$workspaceId/settings'
     | '/workspaces/$workspaceId/projects/$projectId'
     | '/workspaces/$workspaceId/projects/new'
@@ -456,6 +466,7 @@ export interface FileRouteTypes {
     | '/_auth/_main/workspaces/new'
     | '/_auth/_main/workspaces/$workspaceId/_main'
     | '/_auth/_main/workspaces/$workspaceId/projects'
+    | '/_auth/_main/workspaces/$workspaceId/_main/servers'
     | '/_auth/_main/workspaces/$workspaceId/_main/settings'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId'
     | '/_auth/_main/workspaces/$workspaceId/projects/new'
@@ -570,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
     }
+    '/_auth/_main/workspaces/$workspaceId/_main/servers': {
+      id: '/_auth/_main/workspaces/$workspaceId/_main/servers'
+      path: '/servers'
+      fullPath: '/workspaces/$workspaceId/servers'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+    }
     '/_auth/_main/workspaces/$workspaceId/projects/new/': {
       id: '/_auth/_main/workspaces/$workspaceId/projects/new/'
       path: '/'
@@ -586,10 +604,10 @@ declare module '@tanstack/react-router' {
     }
     '/_auth/_main/workspaces/$workspaceId/_main/servers/': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/servers/'
-      path: '/servers'
+      path: '/'
       fullPath: '/workspaces/$workspaceId/servers/'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRouteImport
-      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/projects/new/template': {
       id: '/_auth/_main/workspaces/$workspaceId/projects/new/template'
@@ -635,10 +653,10 @@ declare module '@tanstack/react-router' {
     }
     '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/servers/$serverId'
-      path: '/servers/$serverId'
+      path: '/$serverId'
       fullPath: '/workspaces/$workspaceId/servers/$serverId'
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteImport
-      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainRouteRoute
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRoute
     }
     '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId': {
       id: '/_auth/_main/workspaces/$workspaceId/_main/provisionings/$provisioningId'
@@ -741,6 +759,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
+}
+
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute,
+  }
+
+const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren,
+  )
+
+interface AuthMainWorkspacesWorkspaceIdMainServersRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren
+  AuthMainWorkspacesWorkspaceIdMainServersIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
+}
+
+const AuthMainWorkspacesWorkspaceIdMainServersRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainServersRouteRouteChildren =
+  {
+    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren,
+    AuthMainWorkspacesWorkspaceIdMainServersIndexRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersIndexRoute,
+  }
+
+const AuthMainWorkspacesWorkspaceIdMainServersRouteRouteWithChildren =
+  AuthMainWorkspacesWorkspaceIdMainServersRouteRoute._addFileChildren(
+    AuthMainWorkspacesWorkspaceIdMainServersRouteRouteChildren,
+  )
+
 interface AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteChildren {
   AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsGeneralRoute
   AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsSshKeysRoute
@@ -777,41 +828,23 @@ const AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWith
     AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteChildren,
   )
 
-interface AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren {
-  AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute
-}
-
-const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren =
-  {
-    AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute:
-      AuthMainWorkspacesWorkspaceIdMainServersServerIdIndexRoute,
-  }
-
-const AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren =
-  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute._addFileChildren(
-    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteChildren,
-  )
-
 interface AuthMainWorkspacesWorkspaceIdMainRouteRouteChildren {
+  AuthMainWorkspacesWorkspaceIdMainServersRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersRouteRouteWithChildren
   AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren
   AuthMainWorkspacesWorkspaceIdMainIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainIndexRoute
   AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren
-  AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren
-  AuthMainWorkspacesWorkspaceIdMainServersIndexRoute: typeof AuthMainWorkspacesWorkspaceIdMainServersIndexRoute
 }
 
 const AuthMainWorkspacesWorkspaceIdMainRouteRouteChildren: AuthMainWorkspacesWorkspaceIdMainRouteRouteChildren =
   {
+    AuthMainWorkspacesWorkspaceIdMainServersRouteRoute:
+      AuthMainWorkspacesWorkspaceIdMainServersRouteRouteWithChildren,
     AuthMainWorkspacesWorkspaceIdMainSettingsRouteRoute:
       AuthMainWorkspacesWorkspaceIdMainSettingsRouteRouteWithChildren,
     AuthMainWorkspacesWorkspaceIdMainIndexRoute:
       AuthMainWorkspacesWorkspaceIdMainIndexRoute,
     AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRoute:
       AuthMainWorkspacesWorkspaceIdMainProvisioningsProvisioningIdRouteRouteWithChildren,
-    AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRoute:
-      AuthMainWorkspacesWorkspaceIdMainServersServerIdRouteRouteWithChildren,
-    AuthMainWorkspacesWorkspaceIdMainServersIndexRoute:
-      AuthMainWorkspacesWorkspaceIdMainServersIndexRoute,
   }
 
 const AuthMainWorkspacesWorkspaceIdMainRouteRouteWithChildren =

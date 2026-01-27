@@ -38,7 +38,7 @@ export const getRouter = () => {
 
   // Debug: log all responses
   client.interceptors.response.use((response) => {
-    console.log("[API Response]", response.url, response.status, response.data);
+    console.log("[API Response]", response.url, response.status);
     return response;
   });
 

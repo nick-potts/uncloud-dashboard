@@ -1,6 +1,7 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type * as React from "react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const Select = SelectPrimitive.Root;
@@ -28,10 +29,12 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 function SelectTrigger({
 	className,
 	size = "default",
+	loading,
 	children,
 	...props
 }: SelectPrimitive.Trigger.Props & {
 	size?: "sm" | "default";
+	loading?: boolean;
 }) {
 	return (
 		<SelectPrimitive.Trigger
@@ -46,7 +49,11 @@ function SelectTrigger({
 			{children}
 			<SelectPrimitive.Icon
 				render={
-					<ChevronDownIcon className="text-muted-foreground size-3.5 pointer-events-none" />
+					loading ? (
+						<Spinner className="size-3.5" />
+					) : (
+						<ChevronDownIcon className="text-muted-foreground size-3.5 pointer-events-none" />
+					)
 				}
 			/>
 		</SelectPrimitive.Trigger>

@@ -1,5 +1,5 @@
 import { eq } from "@tanstack/db";
-import { getRouteApi, Link, Router, useRouter } from "@tanstack/react-router";
+import { Link, } from "@tanstack/react-router";
 import { ChevronDown, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,7 +62,7 @@ export default function ProjectSelector({
               params={{
                 workspaceId,
                 projectId: project.id,
-                environmentId: project.default_environment_id.toString(),
+                environmentId: project.default_environment_id!, // todo: enforce default env
               }}
               key={project.id}
             >

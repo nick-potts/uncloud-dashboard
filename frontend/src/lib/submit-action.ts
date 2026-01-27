@@ -1,7 +1,7 @@
 import type { AnyFormApi } from "@tanstack/react-form";
 import type { ZodError } from "zod/v4";
 import { toast } from "sonner";
-import { Transaction } from "@tanstack/db";
+import type { Transaction } from "@tanstack/db";
 
 type LaravelValidationError = {
   message: string;

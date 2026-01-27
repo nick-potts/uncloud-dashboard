@@ -9,6 +9,17 @@
                 "artisan",
                 "boost:mcp"
             ]
+        },
+        "herd": {
+            "type": "local",
+            "enabled": true,
+            "command": [
+                "php",
+                "/Applications/Herd.app/Contents/Resources/herd-mcp.phar"
+            ],
+            "environment": {
+                "SITE_PATH": "/Users/nick/dev/uncloud-dashboard/app"
+            }
         }
     }
 }

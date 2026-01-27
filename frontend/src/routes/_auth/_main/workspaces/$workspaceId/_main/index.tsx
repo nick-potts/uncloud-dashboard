@@ -62,29 +62,31 @@ function ProjectsPage() {
 
   return (
     <CardGrid>
-      {projects.map((project) => (
-        <Link
-          key={project.id}
-          to="/workspaces/$workspaceId/projects/$projectId/environments/$environmentId"
-          params={{
-            workspaceId,
-            projectId: project.id.toString(),
-            environmentId: project.default_environment_id,
-          }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-              <CardDescription>
-                {project.environments_count}{" "}
-                {project.environments_count === 1
-                  ? "environment"
-                  : "environments"}
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </Link>
-      ))}
+      {projects.map((project) =>
+          (
+              <Link
+                  key={project.id}
+                  to="/workspaces/$workspaceId/projects/$projectId/environments/$environmentId"
+                  disabled={!project.default_environment_id}
+                  params={{
+                      workspaceId,
+                      projectId: project.id.toString(),
+                      environmentId: project.default_environment_id ?? '', // disabled if no env id
+                  }}
+              >
+                  <Card>
+                      <CardHeader>
+                          <CardTitle>{project.name}</CardTitle>
+                          <CardDescription>
+                              {project.environments_count}{" "}
+                              {project.environments_count === 1
+                                  ? "environment"
+                                  : "environments"}
+                          </CardDescription>
+                      </CardHeader>
+                  </Card>
+              </Link>
+          ))}
     </CardGrid>
   );
 }

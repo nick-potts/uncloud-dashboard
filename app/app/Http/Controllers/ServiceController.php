@@ -9,7 +9,9 @@ use App\Models\Environment;
 use App\Models\Service;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 #[Group('Service')]
 class ServiceController extends Controller
@@ -35,7 +37,8 @@ class ServiceController extends Controller
     {
         $service = $action(
             environment: $environment,
-            name: $request->string('name'),
+            name: $request->name,
+            id: $request->id
         );
 
         return ServiceResource::make($service);
@@ -50,5 +53,21 @@ class ServiceController extends Controller
     public function show(Service $service): ServiceResource
     {
         return ServiceResource::make($service);
+    }
+
+    /**
+     * Delete service
+     *
+     * Deletes a service and its associated canvas nodes.
+     */
+    #[Endpoint(operationId: 'destroyService')]
+    public function destroy(Service $service): JsonResponse
+    {
+        DB::transaction(function () use ($service) {
+            $service->canvasNode?->delete();
+            $service->delete();
+        });
+
+        return response()->json(null, 204);
     }
 }

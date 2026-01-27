@@ -35,10 +35,185 @@
             "name": "Service"
         },
         {
+            "name": "CanvasNode"
+        },
+        {
             "name": "Live"
         }
     ],
     "paths": {
+        "/v1/services/{service}/canvas-nodes": {
+            "get": {
+                "operationId": "listCanvasNodes",
+                "description": "Returns all canvas nodes for a service.",
+                "summary": "List canvas nodes for a service",
+                "tags": [
+                    "CanvasNode"
+                ],
+                "parameters": [
+                    {
+                        "name": "service",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CanvasNodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CanvasNodeResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "storeCanvasNode",
+                "description": "Creates a new canvas node or updates an existing one if ID is provided.",
+                "summary": "Create or update canvas node",
+                "tags": [
+                    "CanvasNode"
+                ],
+                "parameters": [
+                    {
+                        "name": "service",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CanvasNodeStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CanvasNodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CanvasNodeResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/canvas-nodes/{canvasNode}": {
+            "get": {
+                "operationId": "getCanvasNode",
+                "description": "Returns a single canvas node by ID.",
+                "summary": "Get canvas node",
+                "tags": [
+                    "CanvasNode"
+                ],
+                "parameters": [
+                    {
+                        "name": "canvasNode",
+                        "in": "path",
+                        "required": true,
+                        "description": "The canvas node ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CanvasNodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CanvasNodeResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "updateCanvasNode",
+                "description": "Updates an existing canvas node's position or dimensions.",
+                "summary": "Update canvas node",
+                "tags": [
+                    "CanvasNode"
+                ],
+                "parameters": [
+                    {
+                        "name": "canvasNode",
+                        "in": "path",
+                        "required": true,
+                        "description": "The canvas node ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CanvasNodeUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CanvasNodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CanvasNodeResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/projects/{project}/environments": {
             "get": {
                 "operationId": "listEnvironments",
@@ -269,7 +444,7 @@
         "/v1/live/servers": {
             "get": {
                 "operationId": "liveListServers",
-                "description": "Returns all servers/nodes from all workspace clusters.",
+                "description": "Returns all servers/nodes from all workspace clusters, synced from the cluster API.",
                 "summary": "List all servers (live)",
                 "tags": [
                     "Live"
@@ -283,6 +458,31 @@
                                     "type": "array",
                                     "items": {
                                         "$ref": "#/components/schemas/ServerResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/live/canvas-nodes": {
+            "get": {
+                "operationId": "liveListCanvasNodes",
+                "description": "Returns all canvas nodes across all workspaces.",
+                "summary": "List all canvas nodes (live)",
+                "tags": [
+                    "Live"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CanvasNodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CanvasNodeResource"
                                     }
                                 }
                             }
@@ -718,7 +918,7 @@
         "/v1/workspaces/{workspace}/servers": {
             "get": {
                 "operationId": "listServers",
-                "description": "Returns all servers in a workspace cluster.",
+                "description": "Returns all servers in a workspace cluster, synced from the cluster API.",
                 "summary": "List servers",
                 "tags": [
                     "Server"
@@ -748,6 +948,79 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspace}/servers/{server}/update": {
+            "post": {
+                "operationId": "updateServer",
+                "description": "Triggers an update on a server by running provision-cluster-remote.sh.",
+                "summary": "Update server",
+                "tags": [
+                    "Server"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "server",
+                        "in": "path",
+                        "required": true,
+                        "description": "The server ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "ssh_key_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ProvisioningResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProvisioningResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -878,6 +1151,34 @@
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
+            },
+            "delete": {
+                "operationId": "destroyService",
+                "description": "Deletes a service and its associated canvas nodes.",
+                "summary": "Delete service",
+                "tags": [
+                    "Service"
+                ],
+                "parameters": [
+                    {
+                        "name": "service",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
             }
         },
         "/v1/users/me": {
@@ -930,6 +1231,133 @@
     },
     "components": {
         "schemas": {
+            "CanvasNodeResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/CanvasableType"
+                    },
+                    "canvasable_id": {
+                        "type": "string"
+                    },
+                    "x": {
+                        "type": "integer"
+                    },
+                    "y": {
+                        "type": "integer"
+                    },
+                    "height": {
+                        "$ref": "#/components/schemas/NodeDimentions"
+                    },
+                    "width": {
+                        "$ref": "#/components/schemas/NodeDimentions"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "canvasable_id",
+                    "x",
+                    "y",
+                    "height",
+                    "width",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "CanvasNodeResource"
+            },
+            "CanvasNodeStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "x": {
+                        "type": "number"
+                    },
+                    "y": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "x",
+                    "y"
+                ],
+                "title": "CanvasNodeStoreRequest"
+            },
+            "CanvasNodeUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "x": {
+                        "type": "number"
+                    },
+                    "y": {
+                        "type": "number"
+                    }
+                },
+                "title": "CanvasNodeUpdateRequest"
+            },
+            "CanvasableType": {
+                "type": "string",
+                "enum": [
+                    "service"
+                ],
+                "title": "CanvasableType"
+            },
+            "ClusterResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ClusterResource"
+            },
             "EnvironmentResource": {
                 "type": "object",
                 "properties": {
@@ -969,6 +1397,14 @@
                     "updated_at"
                 ],
                 "title": "EnvironmentResource"
+            },
+            "NodeDimentions": {
+                "type": "integer",
+                "enum": [
+                    250,
+                    140
+                ],
+                "title": "NodeDimentions"
             },
             "ProjectCreateRequest": {
                 "type": "object",
@@ -1199,6 +1635,12 @@
                     "id": {
                         "type": "string"
                     },
+                    "machine_id": {
+                        "type": "string"
+                    },
+                    "cluster_id": {
+                        "type": "string"
+                    },
                     "name": {
                         "type": "string"
                     },
@@ -1222,21 +1664,54 @@
                     },
                     "status": {
                         "type": "string"
+                    },
+                    "ssh_key_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "ssh_user": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
                     "id",
+                    "machine_id",
+                    "cluster_id",
                     "name",
                     "public_ip",
                     "management_ip",
                     "subnet",
-                    "status"
+                    "status",
+                    "ssh_key_id",
+                    "ssh_user",
+                    "created_at",
+                    "updated_at"
                 ],
                 "title": "ServerResource"
             },
             "ServiceCreateRequest": {
                 "type": "object",
                 "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
                     "environment_id": {
                         "type": "string"
                     },
@@ -1246,6 +1721,7 @@
                     }
                 },
                 "required": [
+                    "id",
                     "environment_id"
                 ],
                 "title": "ServiceCreateRequest"
@@ -1272,8 +1748,10 @@
                         "type": "string"
                     },
                     "schema": {
-                        "type": "array",
-                        "items": {}
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object"
+                        }
                     },
                     "created_at": {
                         "type": [
@@ -1313,10 +1791,12 @@
                     },
                     "private_key": {
                         "type": "string",
+                        "pattern": "^-----BEGIN (OPENSSH|RSA|DSA|EC|ENCRYPTED) PRIVATE KEY-----",
                         "minLength": 100
                     },
                     "public_key": {
                         "type": "string",
+                        "pattern": "^(ssh-rsa|ssh-ed25519|ssh-dss|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) ",
                         "minLength": 50
                     }
                 },
@@ -1412,6 +1892,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "cluster": {
+                        "$ref": "#/components/schemas/ClusterResource"
                     },
                     "created_at": {
                         "type": [

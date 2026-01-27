@@ -1,8 +1,7 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useTransition } from "react";
 import { CommandInput, CommandItem } from "@/components/ui/command";
-import { uuidv7 } from "uuidv7";
 import { toast } from "sonner";
 
 export const Route = createFileRoute(
@@ -22,12 +21,14 @@ function RouteComponent() {
       const tnx = db.actions.createProject(workspaceId);
       try {
         const project = (await tnx.isPersisted.promise).mutations[0].modified;
+
+        // TODO: enforce default environment
         await nav({
           to: "/workspaces/$workspaceId/projects/$projectId/environments/$environmentId",
           params: {
             workspaceId: workspaceId,
             projectId: project.id,
-            environmentId: project.default_environment_id,
+            environmentId: project.default_environment_id!,
           },
         });
       } catch (e) {

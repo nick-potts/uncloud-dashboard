@@ -190,14 +190,21 @@ function SelectField<T extends string | number>({
   label,
   options,
   placeholder,
+  loading,
+  ...selectProps
 }: {
   label: string;
   options: { value: T; label: string }[];
   placeholder?: string;
-}) {
+  loading?: boolean;
+} & Omit<ComponentProps<typeof Select>, "value" | "onChange" | "items">) {
   const field = useFieldContext<T>();
   const errors = formatErrors(field.state.meta.errors);
-  const items = [...options];
+  const isValidating = field.state.meta.isValidating;
+  const items: { value: T | null; label: string }[] = [
+    { value: null, label: placeholder ?? "Select..." },
+    ...options,
+  ];
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
@@ -205,13 +212,15 @@ function SelectField<T extends string | number>({
         value={field.state.value ?? null}
         onValueChange={(value) => value && field.handleChange(value as T)}
         items={items}
+        disabled={loading}
+        {...selectProps}
       >
-        <SelectTrigger onBlur={field.handleBlur}>
+        <SelectTrigger onBlur={field.handleBlur} loading={isValidating || loading}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
+            <SelectItem key={item.value ?? "placeholder"} value={item.value}>
               {item.label}
             </SelectItem>
           ))}

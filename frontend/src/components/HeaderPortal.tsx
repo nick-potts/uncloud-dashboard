@@ -1,48 +1,47 @@
 import {
-	createContext,
-	useContext,
-	useState,
-	useCallback,
-	useEffect,
-	type ReactNode,
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
 } from "react";
 
 interface HeaderPortalContextValue {
-	leftContent: ReactNode;
-	setLeftContent: (content: ReactNode) => void;
+  leftContent: ReactNode;
+  setLeftContent: (content: ReactNode) => void;
 }
 
 const HeaderPortalContext = createContext<HeaderPortalContextValue | null>(
-	null,
+  null,
 );
 
 export function HeaderPortalProvider({ children }: { children: ReactNode }) {
-	const [leftContent, setLeftContent] = useState<ReactNode>(null);
+  const [leftContent, setLeftContent] = useState<ReactNode>(null);
 
-	return (
-		<HeaderPortalContext.Provider value={{ leftContent, setLeftContent }}>
-			{children}
-		</HeaderPortalContext.Provider>
-	);
+  return (
+    <HeaderPortalContext.Provider value={{ leftContent, setLeftContent }}>
+      {children}
+    </HeaderPortalContext.Provider>
+  );
 }
 
 export function useHeaderPortal() {
-	const context = useContext(HeaderPortalContext);
-	if (!context) {
-		throw new Error(
-			"useHeaderPortal must be used within a HeaderPortalProvider",
-		);
-	}
-	return context;
+  const context = useContext(HeaderPortalContext);
+  if (!context) {
+    throw new Error(
+      "useHeaderPortal must be used within a HeaderPortalProvider",
+    );
+  }
+  return context;
 }
 
 export function HeaderPortalLeft({ children }: { children: ReactNode }) {
-	const { setLeftContent } = useHeaderPortal();
+  const { setLeftContent } = useHeaderPortal();
 
-	useEffect(() => {
-		setLeftContent(children);
-		return () => setLeftContent(null);
-	}, [children, setLeftContent]);
+  useEffect(() => {
+    setLeftContent(children);
+    return () => setLeftContent(null);
+  }, [children, setLeftContent]);
 
-	return null;
+  return null;
 }

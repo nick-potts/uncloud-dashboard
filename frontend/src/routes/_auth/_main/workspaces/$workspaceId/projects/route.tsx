@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import Header from "@/components/Header.tsx";
 import {
-	HeaderPortalProvider,
 	useHeaderPortal,
 } from "@/components/HeaderPortal";
 
@@ -13,10 +12,10 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
 	return (
-		<HeaderPortalProvider>
+        <>
 			<HeaderWithPortal />
 			<Outlet />
-		</HeaderPortalProvider>
+        </>
 	);
 }
 

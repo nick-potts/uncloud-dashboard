@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasDebouncedBroadcasts;
 use App\Enums\ProvisioningStatus;
 use App\Http\Resources\ProvisioningResource;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Provisioning extends Model
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
+    use BroadcastsEvents, HasDebouncedBroadcasts, HasFactory, HasUuids;
 
     protected function casts(): array
     {

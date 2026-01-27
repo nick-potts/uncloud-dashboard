@@ -2,8 +2,8 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateProvisioningData, CreateProvisioningErrors, CreateProvisioningResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSshKeyData, CreateSshKeyErrors, CreateSshKeyResponses, DeleteSshKeyData, DeleteSshKeyErrors, DeleteSshKeyResponses, GetCurrentUserData, GetCurrentUserResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetProvisioningData, GetProvisioningErrors, GetProvisioningResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSshKeyData, GetSshKeyErrors, GetSshKeyResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProvisioningsData, ListProvisioningsErrors, ListProvisioningsResponses, ListServersData, ListServersErrors, ListServersResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSshKeysData, ListSshKeysErrors, ListSshKeysResponses, ListWorkspacesData, ListWorkspacesResponses, LiveListEnvironmentsData, LiveListEnvironmentsResponses, LiveListProjectsData, LiveListProjectsResponses, LiveListProvisioningsData, LiveListProvisioningsResponses, LiveListServersData, LiveListServersResponses, LiveListServicesData, LiveListServicesResponses, LiveListSshKeysData, LiveListSshKeysResponses, LiveListWorkspacesData, LiveListWorkspacesResponses } from './types.gen';
-import { zCreateProjectData, zCreateProjectResponse, zCreateProvisioningData, zCreateProvisioningResponse, zCreateServiceData, zCreateServiceResponse, zCreateSshKeyData, zCreateSshKeyResponse, zDeleteSshKeyData, zDeleteSshKeyResponse, zGetCurrentUserData, zGetCurrentUserResponse, zGetEnvironmentData, zGetEnvironmentResponse, zGetProjectData, zGetProjectResponse, zGetProvisioningData, zGetProvisioningResponse, zGetServiceData, zGetServiceResponse, zGetSshKeyData, zGetSshKeyResponse, zListEnvironmentsData, zListEnvironmentsResponse, zListProjectsData, zListProjectsResponse, zListProvisioningsData, zListProvisioningsResponse, zListServersData, zListServersResponse, zListServicesData, zListServicesResponse, zListSshKeysData, zListSshKeysResponse, zListWorkspacesData, zListWorkspacesResponse, zLiveListEnvironmentsData, zLiveListEnvironmentsResponse, zLiveListProjectsData, zLiveListProjectsResponse, zLiveListProvisioningsData, zLiveListProvisioningsResponse, zLiveListServersData, zLiveListServersResponse, zLiveListServicesData, zLiveListServicesResponse, zLiveListSshKeysData, zLiveListSshKeysResponse, zLiveListWorkspacesData, zLiveListWorkspacesResponse } from './zod.gen';
+import type { CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateProvisioningData, CreateProvisioningErrors, CreateProvisioningResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSshKeyData, CreateSshKeyErrors, CreateSshKeyResponses, DeleteSshKeyData, DeleteSshKeyErrors, DeleteSshKeyResponses, DestroyServiceData, DestroyServiceErrors, DestroyServiceResponses, GetCanvasNodeData, GetCanvasNodeErrors, GetCanvasNodeResponses, GetCurrentUserData, GetCurrentUserResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetProvisioningData, GetProvisioningErrors, GetProvisioningResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSshKeyData, GetSshKeyErrors, GetSshKeyResponses, ListCanvasNodesData, ListCanvasNodesErrors, ListCanvasNodesResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProvisioningsData, ListProvisioningsErrors, ListProvisioningsResponses, ListServersData, ListServersErrors, ListServersResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSshKeysData, ListSshKeysErrors, ListSshKeysResponses, ListWorkspacesData, ListWorkspacesResponses, LiveListCanvasNodesData, LiveListCanvasNodesResponses, LiveListEnvironmentsData, LiveListEnvironmentsResponses, LiveListProjectsData, LiveListProjectsResponses, LiveListProvisioningsData, LiveListProvisioningsResponses, LiveListServersData, LiveListServersResponses, LiveListServicesData, LiveListServicesResponses, LiveListSshKeysData, LiveListSshKeysResponses, LiveListWorkspacesData, LiveListWorkspacesResponses, StoreCanvasNodeData, StoreCanvasNodeErrors, StoreCanvasNodeResponses, UpdateCanvasNodeData, UpdateCanvasNodeErrors, UpdateCanvasNodeResponses, UpdateServerData, UpdateServerErrors, UpdateServerResponses } from './types.gen';
+import { zCreateProjectData, zCreateProjectResponse, zCreateProvisioningData, zCreateProvisioningResponse, zCreateServiceData, zCreateServiceResponse, zCreateSshKeyData, zCreateSshKeyResponse, zDeleteSshKeyData, zDeleteSshKeyResponse, zDestroyServiceData, zDestroyServiceResponse, zGetCanvasNodeData, zGetCanvasNodeResponse, zGetCurrentUserData, zGetCurrentUserResponse, zGetEnvironmentData, zGetEnvironmentResponse, zGetProjectData, zGetProjectResponse, zGetProvisioningData, zGetProvisioningResponse, zGetServiceData, zGetServiceResponse, zGetSshKeyData, zGetSshKeyResponse, zListCanvasNodesData, zListCanvasNodesResponse, zListEnvironmentsData, zListEnvironmentsResponse, zListProjectsData, zListProjectsResponse, zListProvisioningsData, zListProvisioningsResponse, zListServersData, zListServersResponse, zListServicesData, zListServicesResponse, zListSshKeysData, zListSshKeysResponse, zListWorkspacesData, zListWorkspacesResponse, zLiveListCanvasNodesData, zLiveListCanvasNodesResponse, zLiveListEnvironmentsData, zLiveListEnvironmentsResponse, zLiveListProjectsData, zLiveListProjectsResponse, zLiveListProvisioningsData, zLiveListProvisioningsResponse, zLiveListServersData, zLiveListServersResponse, zLiveListServicesData, zLiveListServicesResponse, zLiveListSshKeysData, zLiveListSshKeysResponse, zLiveListWorkspacesData, zLiveListWorkspacesResponse, zStoreCanvasNodeData, zStoreCanvasNodeResponse, zUpdateCanvasNodeData, zUpdateCanvasNodeResponse, zUpdateServerData, zUpdateServerResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -18,6 +18,62 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
+
+/**
+ * List canvas nodes for a service
+ *
+ * Returns all canvas nodes for a service.
+ */
+export const listCanvasNodes = <ThrowOnError extends boolean = false>(options: Options<ListCanvasNodesData, ThrowOnError>) => (options.client ?? client).get<ListCanvasNodesResponses, ListCanvasNodesErrors, ThrowOnError>({
+    requestValidator: async (data) => await zListCanvasNodesData.parseAsync(data),
+    responseValidator: async (data) => await zListCanvasNodesResponse.parseAsync(data),
+    url: '/v1/services/{service}/canvas-nodes',
+    ...options
+});
+
+/**
+ * Create or update canvas node
+ *
+ * Creates a new canvas node or updates an existing one if ID is provided.
+ */
+export const storeCanvasNode = <ThrowOnError extends boolean = false>(options: Options<StoreCanvasNodeData, ThrowOnError>) => (options.client ?? client).post<StoreCanvasNodeResponses, StoreCanvasNodeErrors, ThrowOnError>({
+    requestValidator: async (data) => await zStoreCanvasNodeData.parseAsync(data),
+    responseValidator: async (data) => await zStoreCanvasNodeResponse.parseAsync(data),
+    url: '/v1/services/{service}/canvas-nodes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get canvas node
+ *
+ * Returns a single canvas node by ID.
+ */
+export const getCanvasNode = <ThrowOnError extends boolean = false>(options: Options<GetCanvasNodeData, ThrowOnError>) => (options.client ?? client).get<GetCanvasNodeResponses, GetCanvasNodeErrors, ThrowOnError>({
+    requestValidator: async (data) => await zGetCanvasNodeData.parseAsync(data),
+    responseValidator: async (data) => await zGetCanvasNodeResponse.parseAsync(data),
+    url: '/v1/canvas-nodes/{canvasNode}',
+    ...options
+});
+
+/**
+ * Update canvas node
+ *
+ * Updates an existing canvas node's position or dimensions.
+ */
+export const updateCanvasNode = <ThrowOnError extends boolean = false>(options: Options<UpdateCanvasNodeData, ThrowOnError>) => (options.client ?? client).put<UpdateCanvasNodeResponses, UpdateCanvasNodeErrors, ThrowOnError>({
+    requestValidator: async (data) => await zUpdateCanvasNodeData.parseAsync(data),
+    responseValidator: async (data) => await zUpdateCanvasNodeResponse.parseAsync(data),
+    url: '/v1/canvas-nodes/{canvasNode}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * List environments
@@ -118,12 +174,24 @@ export const liveListProvisionings = <ThrowOnError extends boolean = false>(opti
 /**
  * List all servers (live)
  *
- * Returns all servers/nodes from all workspace clusters.
+ * Returns all servers/nodes from all workspace clusters, synced from the cluster API.
  */
 export const liveListServers = <ThrowOnError extends boolean = false>(options?: Options<LiveListServersData, ThrowOnError>) => (options?.client ?? client).get<LiveListServersResponses, unknown, ThrowOnError>({
     requestValidator: async (data) => await zLiveListServersData.parseAsync(data),
     responseValidator: async (data) => await zLiveListServersResponse.parseAsync(data),
     url: '/v1/live/servers',
+    ...options
+});
+
+/**
+ * List all canvas nodes (live)
+ *
+ * Returns all canvas nodes across all workspaces.
+ */
+export const liveListCanvasNodes = <ThrowOnError extends boolean = false>(options?: Options<LiveListCanvasNodesData, ThrowOnError>) => (options?.client ?? client).get<LiveListCanvasNodesResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await zLiveListCanvasNodesData.parseAsync(data),
+    responseValidator: async (data) => await zLiveListCanvasNodesResponse.parseAsync(data),
+    url: '/v1/live/canvas-nodes',
     ...options
 });
 
@@ -262,13 +330,29 @@ export const getSshKey = <ThrowOnError extends boolean = false>(options: Options
 /**
  * List servers
  *
- * Returns all servers in a workspace cluster.
+ * Returns all servers in a workspace cluster, synced from the cluster API.
  */
 export const listServers = <ThrowOnError extends boolean = false>(options: Options<ListServersData, ThrowOnError>) => (options.client ?? client).get<ListServersResponses, ListServersErrors, ThrowOnError>({
     requestValidator: async (data) => await zListServersData.parseAsync(data),
     responseValidator: async (data) => await zListServersResponse.parseAsync(data),
     url: '/v1/workspaces/{workspace}/servers',
     ...options
+});
+
+/**
+ * Update server
+ *
+ * Triggers an update on a server by running provision-cluster-remote.sh.
+ */
+export const updateServer = <ThrowOnError extends boolean = false>(options: Options<UpdateServerData, ThrowOnError>) => (options.client ?? client).post<UpdateServerResponses, UpdateServerErrors, ThrowOnError>({
+    requestValidator: async (data) => await zUpdateServerData.parseAsync(data),
+    responseValidator: async (data) => await zUpdateServerResponse.parseAsync(data),
+    url: '/v1/workspaces/{workspace}/servers/{server}/update',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -297,6 +381,18 @@ export const createService = <ThrowOnError extends boolean = false>(options: Opt
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Delete service
+ *
+ * Deletes a service and its associated canvas nodes.
+ */
+export const destroyService = <ThrowOnError extends boolean = false>(options: Options<DestroyServiceData, ThrowOnError>) => (options.client ?? client).delete<DestroyServiceResponses, DestroyServiceErrors, ThrowOnError>({
+    requestValidator: async (data) => await zDestroyServiceData.parseAsync(data),
+    responseValidator: async (data) => await zDestroyServiceResponse.parseAsync(data),
+    url: '/v1/services/{service}',
+    ...options
 });
 
 /**

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Contracts\Canvasable;
 use App\Contracts\ProvidesImage;
 use App\Data\Cluster\PortConfig;
 use App\Data\Service\ServiceConfigSnapshot;
+use App\Enums\CanvasableType;
 use App\Enums\DeploymentStatus;
+use App\Enums\NodeDimentions;
 use App\Enums\ServiceStatus;
 use App\Http\Resources\ServiceResource;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -17,9 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-class Service extends Model
+class Service extends Model implements Canvasable
 {
     use BroadcastsEvents, HasFactory, HasUuids;
 
@@ -68,6 +72,11 @@ class Service extends Model
     public function envVars(): MorphMany
     {
         return $this->morphMany(EnvVar::class, 'env_varable');
+    }
+
+    public function canvasNode(): MorphOne
+    {
+        return $this->morphOne(CanvasNode::class, 'canvasable');
     }
 
     public function deploymentConfigs(): HasMany
@@ -149,13 +158,11 @@ class Service extends Model
 
     public function getRunningConfig(): ?ServiceConfigSnapshot
     {
-        $client = $this->workspace->cluster?->client();
+        $clusterConfig = $this->workspace->cluster?->cluster_config;
 
-        if (! $client) {
+        if (! $clusterConfig) {
             return null;
         }
-
-        $clusterConfig = $client->config();
 
         $running = collect($clusterConfig->services)
             ->firstWhere('name', $this->name);
@@ -176,5 +183,20 @@ class Service extends Model
                     'hostname' => $p->hostname,
                 ])->values()->all(),
         );
+    }
+
+    public function type(): CanvasableType
+    {
+        return CanvasableType::Service;
+    }
+
+    public function width(): NodeDimentions
+    {
+        return NodeDimentions::ServiceWidth;
+    }
+
+    public function height(): NodeDimentions
+    {
+        return NodeDimentions::ServiceHeight;
     }
 }

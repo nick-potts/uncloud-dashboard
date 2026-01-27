@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CanvasNodeResource;
 use App\Http\Resources\EnvironmentResource;
 use App\Http\Resources\ProjectResource;
 use App\Http\Resources\ProvisioningResource;
@@ -9,6 +10,8 @@ use App\Http\Resources\ServerResource;
 use App\Http\Resources\ServiceResource;
 use App\Http\Resources\SshKeyResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Models\CanvasNode;
+use App\Models\Server;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
@@ -71,7 +74,7 @@ class LiveController extends Controller
     public function services(#[Authenticated] User $user): AnonymousResourceCollection
     {
         $services = $user->workspaces
-            ->load('services.envVars', 'services.httpEndpoints', 'services.imageSource', 'services.deploymentConfigs')
+            ->load('cluster', 'services.envVars', 'services.httpEndpoints', 'services.imageSource', 'services.deploymentConfigs', 'services.workspace.cluster')
             ->flatMap->services;
 
         return ServiceResource::collection($services);
@@ -110,43 +113,92 @@ class LiveController extends Controller
     /**
      * List all servers (live)
      *
-     * Returns all servers/nodes from all workspace clusters.
+     * Returns all servers/nodes from all workspace clusters, synced from the cluster API.
+     *
+     * @response AnonymousResourceCollection<ServerResource>
      */
     #[Endpoint(operationId: 'liveListServers')]
     public function servers(#[Authenticated] User $user): AnonymousResourceCollection
     {
         $workspaces = $user->workspaces->load('cluster');
 
-        $promises = $workspaces
+        $clustersWithClients = $workspaces
             ->filter(fn ($workspace) => $workspace->cluster?->client() !== null)
-            ->mapWithKeys(fn ($workspace) => [
-                $workspace->id => $workspace->cluster->client()->nodes(),
-            ])
-            ->all();
+            ->pluck('cluster');
 
-        if (empty($promises)) {
+        if ($clustersWithClients->isEmpty()) {
             return ServerResource::collection([]);
         }
 
-        $results = Utils::settle($promises)->wait();
-
-        $nodes = collect($results)
-            ->filter(function ($result, $workspaceId) {
-                if ($result['state'] === 'rejected') {
-                    Log::warning('Failed to fetch nodes for workspace', [
-                        'workspace_id' => $workspaceId,
-                        'error' => $result['reason']->getMessage(),
-                    ]);
-
-                    return false;
-                }
-
-                return true;
-            })
-            ->pluck('value')
-            ->flatten(1)
+        $promises = $clustersWithClients
+            ->mapWithKeys(fn ($cluster) => [$cluster->id => $cluster->client()->nodes()])
             ->all();
 
-        return ServerResource::collection($nodes);
+        $results = Utils::settle($promises)->wait();
+
+        foreach ($results as $clusterId => $result) {
+            $cluster = $clustersWithClients->firstWhere('id', $clusterId);
+
+            if ($result['state'] === 'rejected') {
+                Log::warning('Failed to fetch nodes for cluster', [
+                    'cluster_id' => $clusterId,
+                    'error' => $result['reason']->getMessage(),
+                ]);
+
+                continue;
+            }
+
+            $nodes = collect($result['value']);
+            $existingMachineIds = [];
+
+            foreach ($nodes as $node) {
+                $existingMachineIds[] = $node->id;
+
+                Server::updateOrCreate(
+                    [
+                        'cluster_id' => $cluster->id,
+                        'machine_id' => $node->id,
+                    ],
+                    [
+                        'name' => $node->name,
+                        'public_ip' => $node->publicIp,
+                        'management_ip' => $node->managementIp,
+                        'subnet' => $node->subnet,
+                        'status' => $node->status,
+                    ]
+                );
+            }
+
+            $cluster->servers()
+                ->whereNotIn('machine_id', $existingMachineIds)
+                ->delete();
+        }
+
+        $clusterIds = $clustersWithClients->pluck('id');
+        /** @var Server[] $servers */
+        $servers = Server::whereIn('cluster_id', $clusterIds)->get();
+
+        return ServerResource::collection($servers);
+    }
+
+    /**
+     * List all canvas nodes (live)
+     *
+     * Returns all canvas nodes across all workspaces.
+     */
+    #[Endpoint(operationId: 'liveListCanvasNodes')]
+    public function canvasNodes(#[Authenticated] User $user): AnonymousResourceCollection
+    {
+        $serviceIds = $user->workspaces
+            ->load('services')
+            ->flatMap->services
+            ->pluck('id');
+
+        $canvasNodes = CanvasNode::query()
+            ->where('canvasable_type', \App\Models\Service::class)
+            ->whereIn('canvasable_id', $serviceIds)
+            ->get();
+
+        return CanvasNodeResource::collection($canvasNodes);
     }
 }

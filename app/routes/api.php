@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CanvasNodeController;
 use App\Http\Controllers\EnvironmentController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\ProjectController;
@@ -25,12 +26,16 @@ Route::prefix('/api/v1')
         Route::apiResource('workspaces.ssh-keys', SshKeyController::class)->only(['index', 'store', 'show', 'destroy'])->shallow();
         Route::apiResource('workspaces.provisionings', ProvisioningController::class)->only(['index', 'store', 'show'])->shallow();
         Route::apiResource('workspaces.servers', ServerController::class)->only(['index']);
+        Route::post('workspaces/{workspace}/servers/{server}/update', [ServerController::class, 'update'])->name('servers.update');
 
         // Project-scoped
         Route::apiResource('projects.environments', EnvironmentController::class)->only(['index', 'show'])->shallow();
 
         // Environment-scoped
-        Route::apiResource('environments.services', ServiceController::class)->only(['index', 'store', 'show'])->shallow();
+        Route::apiResource('environments.services', ServiceController::class)->only(['index', 'store', 'show', 'destroy'])->shallow();
+
+        // Service-scoped
+        Route::apiResource('services.canvas-nodes', CanvasNodeController::class)->only(['index', 'store', 'show', 'update'])->shallow();
 
         // Live (cross-workspace aggregations)
         Route::prefix('/live')->name('live.')->group(function () {
@@ -41,5 +46,6 @@ Route::prefix('/api/v1')
             Route::get('/ssh-keys', [LiveController::class, 'sshKeys'])->name('ssh-keys');
             Route::get('/provisionings', [LiveController::class, 'provisionings'])->name('provisionings');
             Route::get('/servers', [LiveController::class, 'servers'])->name('servers');
+            Route::get('/canvas-nodes', [LiveController::class, 'canvasNodes'])->name('canvas-nodes');
         });
     });

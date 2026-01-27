@@ -706,8 +706,8 @@ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f h1:y5//uYreIhSUg3J
 github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
 github.com/ncruces/go-strftime v0.1.9 h1:bY0MQC28UADQmHmaF5dgpLmImcShSi2kHU9XLdhx/f4=
 github.com/ncruces/go-strftime v0.1.9/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
-github.com/nick-potts/uncloud v0.16.1-0.20260125110840-a275d517507a h1:GCSvDYz3qdKYIMdiQw3juOELcj6rt8hXBYb9kGlRizc=
-github.com/nick-potts/uncloud v0.16.1-0.20260125110840-a275d517507a/go.mod h1:U+SAKBMpexDkVXWEN7eenFItWMWggJra3Z12No4P4rk=
+github.com/nick-potts/uncloud v0.16.1-0.20260125112749-cc62bed3a442 h1:sCBaHJq81urd6Kk2Hy+MVPoFL1uMdpdvyFJRpYWMCqA=
+github.com/nick-potts/uncloud v0.16.1-0.20260125112749-cc62bed3a442/go.mod h1:U+SAKBMpexDkVXWEN7eenFItWMWggJra3Z12No4P4rk=
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/onsi/ginkgo v1.6.0/go.mod h1:lLunBs/Ym6LB5Z9jYTR76FiuTmxDTDusOGeTQH+WWjE=
 github.com/onsi/ginkgo v1.12.0/go.mod h1:oUhWkIvk5aDxtKvDDuw8gItl8pKl42LzjC9KZE0HfGg=

@@ -21,7 +21,7 @@ export function createSshKeysCollection(queryClient: QueryClient) {
           await Promise.all(
             transaction.mutations.map((mutation) =>
               deleteSshKey({
-                path: { sshKey: Number(mutation.key) },
+                path: { sshKey: mutation.key },
                 throwOnError: true,
               }),
             ),

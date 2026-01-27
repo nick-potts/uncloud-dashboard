@@ -6,6 +6,15 @@
                 "/Users/nick/dev/uncloud-dashboard/app/artisan",
                 "boost:mcp"
             ]
+        },
+        "herd": {
+            "command": "/Users/nick/Library/Application Support/Herd/bin/php84",
+            "args": [
+                "/Applications/Herd.app/Contents/Resources/herd-mcp.phar"
+            ],
+            "env": {
+                "SITE_PATH": "/Users/nick/dev/uncloud-dashboard/app"
+            }
         }
     }
 }

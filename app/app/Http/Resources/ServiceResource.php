@@ -12,10 +12,12 @@ class ServiceResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $this->resource->loadMissing(['envVars', 'httpEndpoints', 'imageSource', 'deploymentConfigs']);
+        /** @var Service $service */
+        $service = $this->resource;
+        $service->loadMissing(['envVars', 'httpEndpoints', 'imageSource', 'deploymentConfigs']);
 
-        $staged = $this->resource->getStagedConfig();
-        $baseline = $this->resource->getBaselineConfig();
+        $staged = $service->getStagedConfig();
+        $baseline = $service->getBaselineConfig();
 
         $schema = app(ServiceSchema::class);
         $hydrated = $schema->hydrate($staged, $baseline);
@@ -28,6 +30,7 @@ class ServiceResource extends JsonResource
             'name' => $this->name,
             'status' => $this->resource->getStatus()->value,
 
+            /** @var array<string, object> */
             'schema' => array_map(fn ($f) => $f->toArray(), $hydrated),
 
             'created_at' => $this->created_at,
