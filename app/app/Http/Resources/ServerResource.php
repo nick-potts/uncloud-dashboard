@@ -22,7 +22,7 @@ class ServerResource extends JsonResource
             'management_ip' => $this->management_ip,
             /** @var string|null */
             'subnet' => $this->subnet,
-            'status' => (string) $this->status,
+            'status' => $this->status,
             /** @var string|null */
             'ssh_key_id' => $this->ssh_key_id,
             'ssh_user' => (string) $this->ssh_user,

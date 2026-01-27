@@ -23,6 +23,9 @@ type UncloudClient interface {
 
 	// Service operations
 	ListServices(ctx context.Context) (*models.ListServicesResponse, error)
+
+	// Delete Machine
+	DeleteMachine(ctx context.Context, id string) error
 }
 
 // Ensure Client implements UncloudClient

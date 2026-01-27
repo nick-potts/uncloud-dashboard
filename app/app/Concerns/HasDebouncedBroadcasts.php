@@ -11,7 +11,8 @@ trait HasDebouncedBroadcasts
     {
         Debouncer::debounce(
             new BroadcastModelUpdate(static::class, $this->getKey()),
-            $seconds ?? $this->broadcastDebounceSeconds ?? 1
+            $seconds ?? $this->broadcastDebounceSeconds ?? 1,
+            static::class.$this->getKey()
         );
     }
 }

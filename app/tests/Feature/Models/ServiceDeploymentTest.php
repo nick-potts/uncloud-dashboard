@@ -1,92 +1,91 @@
 <?php
 
-use App\Data\Service\ServiceConfigSnapshot;
+use App\Data\Cluster\Config;
+use App\Data\Cluster\ServiceConfig;
 use App\Enums\DeploymentStatus;
 use App\Enums\ServiceStatus;
-use App\Models\DeploymentConfig;
+use App\Models\Deployment;
+use App\Models\Environment;
 use App\Models\Image;
 use App\Models\Service;
 use App\Models\Workspace;
 
-it('has many deployment configs', function () {
-    $service = Service::factory()->create();
-
-    DeploymentConfig::factory()->count(3)->create([
-        'service_id' => $service->id,
+it('returns uncommitted status when no deployment exists', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
     ]);
-
-    expect($service->deploymentConfigs)->toHaveCount(3);
-});
-
-it('has latest deployment config excluding failed', function () {
-    $service = Service::factory()->create();
-
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'status' => DeploymentStatus::Deployed,
-        'committed_at' => now()->subHour(),
-    ]);
-
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'status' => DeploymentStatus::Failed,
-        'committed_at' => now(),
-    ]);
-
-    $latest = $service->fresh()->latestDeploymentConfig;
-
-    expect($latest)->not->toBeNull()
-        ->and($latest->status)->toBe(DeploymentStatus::Deployed);
-});
-
-it('returns uncommitted status when no deployment config exists', function () {
-    $service = Service::factory()->create();
 
     expect($service->getStatus())->toBe(ServiceStatus::Uncommitted);
 });
 
-it('returns deploying status when latest config is deploying', function () {
-    $service = Service::factory()->create();
+it('returns deploying status when latest deployment is deploying', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'web',
+    ]);
 
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
         'status' => DeploymentStatus::Deploying,
+        'config' => new Config(services: [
+            new ServiceConfig(name: 'web', image: 'nginx:latest'),
+        ]),
     ]);
 
     expect($service->fresh()->getStatus())->toBe(ServiceStatus::Deploying);
 });
 
-it('returns offline status when latest config has no image', function () {
-    $service = Service::factory()->create();
+it('returns failed status when latest deployment failed', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'web',
+    ]);
 
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
+        'status' => DeploymentStatus::Failed,
+        'config' => new Config(services: [
+            new ServiceConfig(name: 'web', image: 'nginx:latest'),
+        ]),
+    ]);
+
+    expect($service->fresh()->getStatus())->toBe(ServiceStatus::Failed);
+});
+
+it('returns offline status when service has no image in deployment', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'web',
+    ]);
+
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
         'status' => DeploymentStatus::Deployed,
-        'config' => new ServiceConfigSnapshot(
-            image: null,
-            replicas: 1,
-            env: [],
-            labels: [],
-            httpEndpoints: [],
-        ),
+        'config' => new Config(services: [
+            new ServiceConfig(name: 'web', image: null),
+        ]),
     ]);
 
     expect($service->fresh()->getStatus())->toBe(ServiceStatus::Offline);
 });
 
-it('returns online status when latest config has image', function () {
-    $service = Service::factory()->create();
+it('returns online status when service has image in deployment', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'web',
+    ]);
 
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
         'status' => DeploymentStatus::Deployed,
-        'config' => new ServiceConfigSnapshot(
-            image: 'nginx:latest',
-            replicas: 1,
-            env: [],
-            labels: [],
-            httpEndpoints: [],
-        ),
+        'config' => new Config(services: [
+            new ServiceConfig(name: 'web', image: 'nginx:latest'),
+        ]),
     ]);
 
     expect($service->fresh()->getStatus())->toBe(ServiceStatus::Online);
@@ -103,6 +102,7 @@ it('returns staged config from current service state', function () {
 
     $service = Service::factory()->create([
         'workspace_id' => $workspace->id,
+        'name' => 'web',
         'image_source_type' => Image::class,
         'image_source_id' => $image->id,
         'replicas' => 3,
@@ -113,100 +113,65 @@ it('returns staged config from current service state', function () {
 
     $staged = $service->getStagedConfig();
 
-    expect($staged)->toBeInstanceOf(ServiceConfigSnapshot::class)
+    expect($staged)->toBeInstanceOf(ServiceConfig::class)
+        ->and($staged->name)->toBe('web')
         ->and($staged->image)->toBe('docker.io/library/nginx:1.25')
         ->and($staged->replicas)->toBe(3)
         ->and($staged->labels)->toBe(['env' => 'staging'])
         ->and($staged->env)->toBe(['APP_ENV' => 'staging']);
 });
 
-it('returns committed config from latest deployment config', function () {
-    $service = Service::factory()->create();
-
-    $config = new ServiceConfigSnapshot(
-        image: 'nginx:1.24',
-        replicas: 2,
-        env: ['APP_ENV' => 'production'],
-        labels: ['app' => 'web'],
-        httpEndpoints: [],
-    );
-
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'config' => $config,
-        'status' => DeploymentStatus::Deployed,
+it('returns committed config from latest deployment', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'api',
     ]);
 
-    $committed = $service->fresh()->getCommittedConfig();
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
+        'status' => DeploymentStatus::Deployed,
+        'config' => new Config(services: [
+            new ServiceConfig(
+                name: 'api',
+                image: 'nginx:1.24',
+                replicas: 2,
+                env: ['APP_ENV' => 'production'],
+                labels: ['app' => 'web'],
+            ),
+        ]),
+    ]);
 
-    expect($committed)->toBeInstanceOf(ServiceConfigSnapshot::class)
+    $committed = $service->fresh()->committed_config;
+
+    expect($committed)->toBeInstanceOf(ServiceConfig::class)
         ->and($committed->image)->toBe('nginx:1.24')
         ->and($committed->replicas)->toBe(2);
 });
 
 it('returns null committed config when no deployment exists', function () {
-    $service = Service::factory()->create();
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+    ]);
 
-    expect($service->getCommittedConfig())->toBeNull();
+    expect($service->committed_config)->toBeNull();
 });
 
-it('returns deploying config as baseline when deployment in progress', function () {
-    $service = Service::factory()->create();
-
-    $deployingConfig = new ServiceConfigSnapshot(
-        image: 'nginx:deploying',
-        replicas: 1,
-        env: [],
-        labels: [],
-        httpEndpoints: [],
-    );
-
-    $pendingConfig = new ServiceConfigSnapshot(
-        image: 'nginx:pending',
-        replicas: 1,
-        env: [],
-        labels: [],
-        httpEndpoints: [],
-    );
-
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'config' => $pendingConfig,
-        'status' => DeploymentStatus::Pending,
-        'committed_at' => now()->subMinute(),
+it('returns null committed config when service not found in deployment', function () {
+    $environment = Environment::factory()->create();
+    $service = Service::factory()->create([
+        'environment_id' => $environment->id,
+        'name' => 'worker',
     ]);
 
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'config' => $deployingConfig,
-        'status' => DeploymentStatus::Deploying,
-        'committed_at' => now(),
+    Deployment::factory()->create([
+        'environment_id' => $environment->id,
+        'status' => DeploymentStatus::Deployed,
+        'config' => new Config(services: [
+            new ServiceConfig(name: 'web', image: 'nginx:latest'),
+        ]),
     ]);
 
-    $baseline = $service->fresh()->getBaselineConfig();
-
-    expect($baseline->image)->toBe('nginx:deploying');
-});
-
-it('returns pending config as baseline when pending exists', function () {
-    $service = Service::factory()->create();
-
-    $pendingConfig = new ServiceConfigSnapshot(
-        image: 'nginx:pending',
-        replicas: 1,
-        env: [],
-        labels: [],
-        httpEndpoints: [],
-    );
-
-    DeploymentConfig::factory()->create([
-        'service_id' => $service->id,
-        'config' => $pendingConfig,
-        'status' => DeploymentStatus::Pending,
-        'committed_at' => now(),
-    ]);
-
-    $baseline = $service->fresh()->getBaselineConfig();
-
-    expect($baseline->image)->toBe('nginx:pending');
+    expect($service->fresh()->committed_config)->toBeNull();
 });

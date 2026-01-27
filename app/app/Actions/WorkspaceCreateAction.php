@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Models\User;
 use App\Models\Workspace;
-use Illuminate\Support\Str;
 
 class WorkspaceCreateAction
 {
@@ -13,7 +12,6 @@ class WorkspaceCreateAction
         $workspace = Workspace::query()
             ->create([
                 'name' => $name ?? 'Default Workspace',
-                'api_key' => Str::random(64),
             ]);
 
         if ($user) {

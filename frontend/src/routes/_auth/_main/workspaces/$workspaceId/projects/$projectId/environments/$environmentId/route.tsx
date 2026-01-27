@@ -7,6 +7,7 @@ import reactFlowCss from "@xyflow/react/dist/style.css?url";
 import {Settings} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {HeaderPortalLeft} from "@/components/HeaderPortal";
+import {CanvasContextMenu} from "./-components/CanvasContextMenu";
 import EnvironmentHeader from "./-components/EnvironmentHeader";
 import {NodeContextMenu} from "./-components/NodeContextMenu";
 import {type CanvasNodeType, LOADING_NODE, nodeTypes} from "./-components/nodes";
@@ -194,6 +195,7 @@ function FlowContent() {
         </Panel>
       </ReactFlow>
       <NodeContextMenu />
+      <CanvasContextMenu />
       <Suspense fallback={null}>
         <ServiceDrawer
           serviceId={selectedServiceId}

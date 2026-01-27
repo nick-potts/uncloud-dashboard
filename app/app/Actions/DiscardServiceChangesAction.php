@@ -10,7 +10,7 @@ class DiscardServiceChangesAction
 {
     public function __invoke(Service $service): void
     {
-        $committed = $service->getCommittedConfig();
+        $committed = $service->committed_config;
 
         if (! $committed) {
             throw new RuntimeException('Cannot discard - service has never been deployed');
@@ -28,8 +28,11 @@ class DiscardServiceChangesAction
             }
 
             $service->httpEndpoints()->delete();
-            foreach ($committed->httpEndpoints as $endpoint) {
-                $service->httpEndpoints()->create($endpoint);
+            foreach ($committed->ports as $port) {
+                $service->httpEndpoints()->create([
+                    'container_port' => $port->container_port,
+                    'hostname' => $port->hostname,
+                ]);
             }
         });
     }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\MembershipState;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Server extends Model
 {
     use HasFactory, HasUuids;
+
+    protected function casts(): array
+    {
+        return [
+            'status' => MembershipState::class,
+        ];
+    }
 
     public function cluster(): BelongsTo
     {
@@ -21,8 +30,8 @@ class Server extends Model
         return $this->belongsTo(SshKey::class);
     }
 
-    public function getHostAttribute(): ?string
+    protected function host(): Attribute
     {
-        return $this->public_ip ?? $this->management_ip;
+        return Attribute::get(fn () => $this->public_ip ?? $this->management_ip);
     }
 }

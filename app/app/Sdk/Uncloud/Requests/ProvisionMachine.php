@@ -37,32 +37,14 @@ class ProvisionMachine extends Request implements HasBody
 
     protected function defaultBody(): array
     {
-        $body = ['host' => $this->host];
-
-        if ($this->name !== null) {
-            $body['name'] = $this->name;
-        }
-
-        if ($this->user !== null) {
-            $body['user'] = $this->user;
-        }
-
-        if ($this->port !== null) {
-            $body['port'] = $this->port;
-        }
-
-        if ($this->sshKey !== null) {
-            $body['sshKey'] = $this->sshKey;
-        }
-
-        if ($this->keyPath !== null) {
-            $body['keyPath'] = $this->keyPath;
-        }
-
-        if ($this->publicIP !== null) {
-            $body['publicIP'] = $this->publicIP;
-        }
-
-        return $body;
+        return array_filter([
+            'host' => $this->host,
+            'name' => $this->name,
+            'user' => $this->user,
+            'port' => $this->port,
+            'sshKey' => $this->sshKey,
+            'keyPath' => $this->keyPath,
+            'publicIP' => $this->publicIP,
+        ], fn ($v) => $v !== null);
     }
 }

@@ -39,6 +39,7 @@ import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvi
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/route'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/index'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/variables'
+import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings-old'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/metrics'
 import { Route as AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsRouteRouteImport } from './routes/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments/route'
@@ -241,6 +242,15 @@ const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdSer
         AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRoute,
     } as any,
   )
+const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute =
+  AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRouteImport.update(
+    {
+      id: '/_loading/settings-old',
+      path: '/settings-old',
+      getParentRoute: () =>
+        AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRoute,
+    } as any,
+  )
 const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute =
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRouteImport.update(
     {
@@ -325,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsModalRouteRouteWithChildren
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute
+  '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings-old': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/variables': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments/': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsIndexRoute
@@ -351,6 +362,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute
+  '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings-old': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/variables': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute
   '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsIndexRoute
@@ -389,6 +401,7 @@ export interface FileRoutesById {
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsRouteRouteWithChildren
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/metrics': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute
+  '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings-old': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/variables': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute
   '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments/_modal': typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsModalRouteRouteWithChildren
@@ -427,6 +440,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings'
+    | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings-old'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/variables'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments/'
@@ -453,6 +467,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/metrics'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings'
+    | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings-old'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/variables'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId'
     | '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/deployments'
@@ -490,6 +505,7 @@ export interface FileRouteTypes {
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/metrics'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings'
+    | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings-old'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/variables'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/'
     | '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/deployments/_modal'
@@ -714,6 +730,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRouteImport
       parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRoute
     }
+    '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings-old': {
+      id: '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings-old'
+      path: '/settings-old'
+      fullPath: '/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/settings-old'
+      preLoaderRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRouteImport
+      parentRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRouteRoute
+    }
     '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings': {
       id: '/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId/_loading/settings'
       path: '/settings'
@@ -889,6 +912,7 @@ interface AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentI
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsRouteRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingDeploymentsRouteRouteWithChildren
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute
+  AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute
   AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute: typeof AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute
 }
@@ -901,6 +925,8 @@ const AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdSer
       AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingMetricsRoute,
     AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute:
       AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsRoute,
+    AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute:
+      AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingSettingsOldRoute,
     AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute:
       AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingVariablesRoute,
     AuthMainWorkspacesWorkspaceIdProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdLoadingIndexRoute:

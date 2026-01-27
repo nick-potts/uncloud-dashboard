@@ -60,6 +60,16 @@ export const zEnvironmentResource = z.object({
 });
 
 /**
+ * MembershipState
+ */
+export const zMembershipState = z.enum([
+    'unknown',
+    'up',
+    'suspect',
+    'down'
+]);
+
+/**
  * NodeDimentions
  */
 export const zNodeDimentions = z.union([z.literal(250), z.literal(140)]);
@@ -81,6 +91,22 @@ export const zCanvasNodeResource = z.object({
     ]),
     updated_at: z.union([
         z.iso.datetime(),
+        z.null()
+    ])
+});
+
+/**
+ * PortConfigResource
+ */
+export const zPortConfigResource = z.object({
+    container_port: z.int(),
+    protocol: z.string(),
+    hostname: z.union([
+        z.string(),
+        z.null()
+    ]),
+    published_port: z.union([
+        z.int(),
         z.null()
     ])
 });
@@ -203,7 +229,7 @@ export const zServerResource = z.object({
         z.string(),
         z.null()
     ]),
-    status: z.string(),
+    status: zMembershipState,
     ssh_key_id: z.union([
         z.string(),
         z.null()
@@ -229,24 +255,22 @@ export const zServiceCreateRequest = z.object({
 });
 
 /**
- * ServiceResource
+ * ServiceUpdateRequest
  */
-export const zServiceResource = z.object({
-    id: z.string(),
-    project_id: z.string(),
-    environment_id: z.string(),
-    workspace_id: z.string(),
-    name: z.string(),
-    status: z.string(),
-    schema: z.record(z.string(), z.record(z.string(), z.unknown())),
-    created_at: z.union([
-        z.iso.datetime(),
+export const zServiceUpdateRequest = z.object({
+    image: z.optional(z.union([
+        z.string(),
         z.null()
-    ]),
-    updated_at: z.union([
-        z.iso.datetime(),
+    ])),
+    replicas: z.optional(z.int().gte(1)),
+    env: z.optional(z.array(z.union([
+        z.string(),
         z.null()
-    ])
+    ]))),
+    labels: z.optional(z.array(z.union([
+        z.string(),
+        z.null()
+    ])))
 });
 
 /**
@@ -282,6 +306,75 @@ export const zUserResource = z.object({
         z.string(),
         z.null()
     ]),
+    created_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ]),
+    updated_at: z.union([
+        z.iso.datetime(),
+        z.null()
+    ])
+});
+
+/**
+ * VolumeConfigResource
+ */
+export const zVolumeConfigResource = z.object({
+    container_path: z.string(),
+    type: z.union([
+        z.string(),
+        z.null()
+    ]),
+    host_path: z.union([
+        z.string(),
+        z.null()
+    ]),
+    volume_name: z.union([
+        z.string(),
+        z.null()
+    ]),
+    tmpfs_size: z.union([
+        z.int(),
+        z.null()
+    ]),
+    read_only: z.boolean()
+});
+
+/**
+ * ServiceConfigResource
+ */
+export const zServiceConfigResource = z.object({
+    name: z.string(),
+    image: z.union([
+        z.string(),
+        z.null()
+    ]),
+    replicas: z.int(),
+    env: z.record(z.string(), z.string()),
+    labels: z.record(z.string(), z.string()),
+    ports: z.array(zPortConfigResource),
+    volumes: z.array(zVolumeConfigResource)
+});
+
+/**
+ * ServiceResource
+ */
+export const zServiceResource = z.object({
+    id: z.string(),
+    project_id: z.string(),
+    environment_id: z.string(),
+    workspace_id: z.string(),
+    name: z.string(),
+    status: z.string(),
+    config: zServiceConfigResource,
+    committed_config: z.optional(z.union([
+        zServiceConfigResource,
+        z.null()
+    ])),
+    running_config: z.optional(z.union([
+        zServiceConfigResource,
+        z.null()
+    ])),
     created_at: z.union([
         z.iso.datetime(),
         z.null()
@@ -695,6 +788,19 @@ export const zGetServiceData = z.object({
  * `ServiceResource`
  */
 export const zGetServiceResponse = zServiceResource;
+
+export const zUpdateServiceData = z.object({
+    body: z.optional(zServiceUpdateRequest),
+    path: z.object({
+        service: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * `ServiceResource`
+ */
+export const zUpdateServiceResponse = zServiceResource;
 
 export const zGetCurrentUserData = z.object({
     body: z.optional(z.never()),

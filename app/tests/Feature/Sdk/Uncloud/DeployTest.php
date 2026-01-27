@@ -48,28 +48,34 @@ test('deploy request body is correctly formatted', function () {
     $sdk = new Uncloud('http://localhost:8080', 'test-token');
     $sdk->withMockClient($mockClient);
 
+    $name = 'api';
+    $image = 'myapp:v1';
+    $replicas = 3;
+    $env = ['APP_ENV' => 'production'];
+    $containerPort = 8080;
+
     $sdk->deploy([
         new ServiceConfig(
-            name: 'api',
-            image: 'myapp:v1',
-            replicas: 3,
-            env: ['APP_ENV' => 'production'],
+            name: $name,
+            image: $image,
+            replicas: $replicas,
+            env: $env,
             labels: ['team' => 'backend'],
             ports: [
-                new PortConfig(container_port: 8080, protocol: 'https', hostname: 'api.example.com'),
+                new PortConfig(container_port: $containerPort, protocol: 'https', hostname: 'api.example.com'),
             ],
         ),
     ]);
 
-    $mockClient->assertSent(function (Deploy $request) {
+    $mockClient->assertSent(function (Deploy $request) use ($name, $image, $replicas, $env, $containerPort) {
         $body = $request->body()->all();
 
         expect($body['services'])->toHaveCount(1);
-        expect($body['services'][0]['name'])->toBe('api');
-        expect($body['services'][0]['image'])->toBe('myapp:v1');
-        expect($body['services'][0]['replicas'])->toBe(3);
-        expect($body['services'][0]['env'])->toBe(['APP_ENV' => 'production']);
-        expect($body['services'][0]['ports'][0]['container_port'])->toBe(8080);
+        expect($body['services'][0]['name'])->toBe($name);
+        expect($body['services'][0]['image'])->toBe($image);
+        expect($body['services'][0]['replicas'])->toBe($replicas);
+        expect($body['services'][0]['env'])->toBe($env);
+        expect($body['services'][0]['ports'][0]['container_port'])->toBe($containerPort);
 
         return true;
     });

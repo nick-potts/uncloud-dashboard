@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SyncClusterNodesAction;
 use App\Actions\UpdateServerAction;
 use App\Http\Resources\ProvisioningResource;
 use App\Http\Resources\ServerResource;
@@ -24,7 +25,7 @@ class ServerController extends Controller
      * Returns all servers in a workspace cluster, synced from the cluster API.
      */
     #[Endpoint(operationId: 'listServers')]
-    public function index(#[Authenticated] User $user, Workspace $workspace): AnonymousResourceCollection
+    public function index(#[Authenticated] User $user, Workspace $workspace, SyncClusterNodesAction $sync): AnonymousResourceCollection
     {
         $cluster = $workspace->cluster;
         $client = $cluster?->client();
@@ -34,29 +35,7 @@ class ServerController extends Controller
         }
 
         $nodes = collect($client->nodes()->wait());
-        $existingMachineIds = [];
-
-        foreach ($nodes as $node) {
-            $existingMachineIds[] = $node->id;
-
-            Server::updateOrCreate(
-                [
-                    'cluster_id' => $cluster->id,
-                    'machine_id' => $node->id,
-                ],
-                [
-                    'name' => $node->name,
-                    'public_ip' => $node->publicIp,
-                    'management_ip' => $node->managementIp,
-                    'subnet' => $node->subnet,
-                    'status' => $node->status,
-                ]
-            );
-        }
-
-        $cluster->servers()
-            ->whereNotIn('machine_id', $existingMachineIds)
-            ->delete();
+        $sync($cluster, $nodes);
 
         return ServerResource::collection($cluster->servers()->get());
     }

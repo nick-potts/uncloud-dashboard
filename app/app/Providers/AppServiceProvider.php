@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Contracts\BuildsImages;
-use App\Models\Cluster;
-use App\Observers\ClusterObserver;
 use App\Services\Builders\SelfHostedBuilder;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +26,5 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! app()->isProduction());
         Model::unguard();
         JsonResource::$wrap = null;
-
-        Cluster::observe(ClusterObserver::class);
     }
 }

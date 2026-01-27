@@ -1152,6 +1152,53 @@
                     }
                 }
             },
+            "put": {
+                "operationId": "updateService",
+                "description": "Applies partial config updates to a service.",
+                "summary": "Update service",
+                "tags": [
+                    "Service"
+                ],
+                "parameters": [
+                    {
+                        "name": "service",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServiceUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ServiceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServiceResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
             "delete": {
                 "operationId": "destroyService",
                 "description": "Deletes a service and its associated canvas nodes.",
@@ -1398,6 +1445,16 @@
                 ],
                 "title": "EnvironmentResource"
             },
+            "MembershipState": {
+                "type": "string",
+                "enum": [
+                    "unknown",
+                    "up",
+                    "suspect",
+                    "down"
+                ],
+                "title": "MembershipState"
+            },
             "NodeDimentions": {
                 "type": "integer",
                 "enum": [
@@ -1405,6 +1462,36 @@
                     140
                 ],
                 "title": "NodeDimentions"
+            },
+            "PortConfigResource": {
+                "type": "object",
+                "properties": {
+                    "container_port": {
+                        "type": "integer"
+                    },
+                    "protocol": {
+                        "type": "string"
+                    },
+                    "hostname": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "published_port": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "container_port",
+                    "protocol",
+                    "hostname",
+                    "published_port"
+                ],
+                "title": "PortConfigResource"
             },
             "ProjectCreateRequest": {
                 "type": "object",
@@ -1663,7 +1750,7 @@
                         ]
                     },
                     "status": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/MembershipState"
                     },
                     "ssh_key_id": {
                         "type": [
@@ -1704,6 +1791,57 @@
                     "updated_at"
                 ],
                 "title": "ServerResource"
+            },
+            "ServiceConfigResource": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "replicas": {
+                        "type": "integer"
+                    },
+                    "env": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "labels": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "ports": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PortConfigResource"
+                        }
+                    },
+                    "volumes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VolumeConfigResource"
+                        }
+                    }
+                },
+                "required": [
+                    "name",
+                    "image",
+                    "replicas",
+                    "env",
+                    "labels",
+                    "ports",
+                    "volumes"
+                ],
+                "title": "ServiceConfigResource"
             },
             "ServiceCreateRequest": {
                 "type": "object",
@@ -1747,11 +1885,28 @@
                     "status": {
                         "type": "string"
                     },
-                    "schema": {
-                        "type": "object",
-                        "additionalProperties": {
-                            "type": "object"
-                        }
+                    "config": {
+                        "$ref": "#/components/schemas/ServiceConfigResource"
+                    },
+                    "committed_config": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ServiceConfigResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "running_config": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ServiceConfigResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "created_at": {
                         "type": [
@@ -1775,11 +1930,45 @@
                     "workspace_id",
                     "name",
                     "status",
-                    "schema",
+                    "config",
                     "created_at",
                     "updated_at"
                 ],
                 "title": "ServiceResource"
+            },
+            "ServiceUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "replicas": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "env": {
+                        "type": "array",
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "labels": {
+                        "type": "array",
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                "title": "ServiceUpdateRequest"
             },
             "SshKeyCreateRequest": {
                 "type": "object",
@@ -1877,6 +2066,50 @@
                     "updated_at"
                 ],
                 "title": "UserResource"
+            },
+            "VolumeConfigResource": {
+                "type": "object",
+                "properties": {
+                    "container_path": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "host_path": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "volume_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tmpfs_size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "read_only": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "container_path",
+                    "type",
+                    "host_path",
+                    "volume_name",
+                    "tmpfs_size",
+                    "read_only"
+                ],
+                "title": "VolumeConfigResource"
             },
             "WorkspaceResource": {
                 "type": "object",

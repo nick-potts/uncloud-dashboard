@@ -2,6 +2,7 @@
 
 namespace App\Data\Cluster;
 
+use App\Enums\MembershipState;
 use Spatie\LaravelData\Data;
 
 class MachineConfig extends Data
@@ -12,7 +13,7 @@ class MachineConfig extends Data
         public ?string $publicIp,
         public ?string $managementIp,
         public ?string $subnet,
-        public string $status,
+        public MembershipState $status,
     ) {}
 
     /**
@@ -40,7 +41,7 @@ class MachineConfig extends Data
             publicIp: self::decodeIp($machine['public_ip']['ip'] ?? null),
             managementIp: self::decodeIp($network['management_ip']['ip'] ?? null),
             subnet: self::decodeSubnet($network['subnet'] ?? null),
-            status: self::mapState($data['state']),
+            status: MembershipState::fromProtobuf($data['state']),
         );
     }
 
@@ -83,16 +84,5 @@ class MachineConfig extends Data
         }
 
         return $ip.'/'.$subnet['bits'];
-    }
-
-    private static function mapState(int $state): string
-    {
-        return match ($state) {
-            0 => 'pending',
-            1 => 'running',
-            2 => 'stopped',
-            3 => 'error',
-            default => 'unknown',
-        };
     }
 }

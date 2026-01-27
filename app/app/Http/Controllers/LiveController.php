@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SyncClusterNodesAction;
 use App\Http\Resources\CanvasNodeResource;
 use App\Http\Resources\EnvironmentResource;
 use App\Http\Resources\ProjectResource;
@@ -74,8 +75,9 @@ class LiveController extends Controller
     public function services(#[Authenticated] User $user): AnonymousResourceCollection
     {
         $services = $user->workspaces
-            ->load('cluster', 'services.envVars', 'services.httpEndpoints', 'services.imageSource', 'services.deploymentConfigs', 'services.workspace.cluster')
-            ->flatMap->services;
+            ->load('cluster', 'services.envVars', 'services.httpEndpoints', 'services.imageSource', 'services.environment.latestDeployment', 'services.workspace.cluster')
+            ->flatMap->services
+            ->each->append(['committed_config', 'running_config']);
 
         return ServiceResource::collection($services);
     }
@@ -118,7 +120,7 @@ class LiveController extends Controller
      * @response AnonymousResourceCollection<ServerResource>
      */
     #[Endpoint(operationId: 'liveListServers')]
-    public function servers(#[Authenticated] User $user): AnonymousResourceCollection
+    public function servers(#[Authenticated] User $user, SyncClusterNodesAction $sync): AnonymousResourceCollection
     {
         $workspaces = $user->workspaces->load('cluster');
 
@@ -148,30 +150,7 @@ class LiveController extends Controller
                 continue;
             }
 
-            $nodes = collect($result['value']);
-            $existingMachineIds = [];
-
-            foreach ($nodes as $node) {
-                $existingMachineIds[] = $node->id;
-
-                Server::updateOrCreate(
-                    [
-                        'cluster_id' => $cluster->id,
-                        'machine_id' => $node->id,
-                    ],
-                    [
-                        'name' => $node->name,
-                        'public_ip' => $node->publicIp,
-                        'management_ip' => $node->managementIp,
-                        'subnet' => $node->subnet,
-                        'status' => $node->status,
-                    ]
-                );
-            }
-
-            $cluster->servers()
-                ->whereNotIn('machine_id', $existingMachineIds)
-                ->delete();
+            $sync($cluster, collect($result['value']));
         }
 
         $clusterIds = $clustersWithClients->pluck('id');

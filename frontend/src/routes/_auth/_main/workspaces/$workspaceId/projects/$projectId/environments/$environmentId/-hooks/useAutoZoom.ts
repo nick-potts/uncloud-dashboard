@@ -1,5 +1,5 @@
 import { useMatch } from "@tanstack/react-router";
-import { useReactFlow } from "@xyflow/react";
+import {useReactFlow, useViewport} from "@xyflow/react";
 import { useEffect, useRef } from "react";
 import type { CanvasNodeType } from "../-components/nodes";
 
@@ -15,8 +15,11 @@ export function useAutoZoom(nodes: CanvasNodeType[]) {
   const currentServiceId = serviceMatch?.params.serviceId ?? null;
 
   useEffect(() => {
+      const zoomLevel = 1.5;
+      const currentZoom = flow.getViewport().zoom;
+
     if (nodes.length === 0) return;
-    if (prevServiceId.current === currentServiceId) return;
+    if (prevServiceId.current === currentServiceId && currentZoom ===zoomLevel) return;
 
     if (currentServiceId) {
       // Zoom in to service node
@@ -25,8 +28,8 @@ export function useAutoZoom(nodes: CanvasNodeType[]) {
       );
       if (node) {
         const x = node.position.x + 378; // offset for drawer
-        flow.setCenter(x, node.position.y, { duration: 300, zoom: 1.5 });
-      console.log(node, currentServiceId)
+        flow.setCenter(x, node.position.y, { duration: 300, zoom: zoomLevel });
+        console.log(node, currentServiceId)
       }
     } else if (prevServiceId.current) {
       // Leaving service route → zoom out

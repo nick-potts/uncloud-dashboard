@@ -10,7 +10,7 @@ import (
 	"github.com/psviderski/uncloud/pkg/api"
 	uncloudclient "github.com/psviderski/uncloud/pkg/client"
 	"github.com/psviderski/uncloud/pkg/client/connector"
-	adoptClient "github.com/psviderski/uncloud/pkg/client/ployz"
+	adoptClient "github.com/psviderski/uncloud/pkg/ployz"
 
 	"github.com/nick-potts/uncloud-dashboard/uncloud-api/internal/models"
 )

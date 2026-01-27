@@ -3,13 +3,13 @@
 namespace App\Contracts;
 
 use App\Enums\CanvasableType;
-use App\Enums\NodeDimentions;
+use App\Enums\NodeDimensions;
 
 interface Canvasable
 {
     public function type(): CanvasableType;
 
-    public function width(): NodeDimentions;
+    public function width(): NodeDimensions;
 
-    public function height(): NodeDimentions;
+    public function height(): NodeDimensions;
 }

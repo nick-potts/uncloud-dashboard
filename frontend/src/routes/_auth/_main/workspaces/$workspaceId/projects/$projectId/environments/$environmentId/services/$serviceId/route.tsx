@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import {createFileRoute, Outlet, useMatchRoute, useNavigate} from "@tanstack/react-router";
 import {useState} from "react";
 import {Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle,} from "@/components/ui/drawer";
@@ -9,7 +10,7 @@ import type { AppDatabase } from "@/db";
 export const Route = createFileRoute(
 	"/_auth/_main/workspaces/$workspaceId/projects/$projectId/environments/$environmentId/services/$serviceId",
 )({
-	component: () => null, // Content rendered by parent via ServiceDrawer
+	component: () => <Outlet />,
 	loader: async ({context: {db}}) => {
 		await db.services.preload();
 	}
@@ -25,9 +26,10 @@ interface ServiceDrawerProps {
 		projectId: string;
 		environmentId: string;
 	};
+	children: ReactNode;
 }
 
-export function ServiceDrawer({ serviceId, open, onClose, db, params }: ServiceDrawerProps) {
+export function ServiceDrawer({ serviceId, open, onClose, db, params, children }: ServiceDrawerProps) {
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
 
@@ -124,7 +126,7 @@ export function ServiceDrawer({ serviceId, open, onClose, db, params }: ServiceD
 								<TabsTrigger value="settings">Settings</TabsTrigger>
 							</TabsList>
 							<div className="px-6 overflow-y-auto y-4">
-								<Outlet />
+								{children}
 							</div>
 						</Tabs>
 					</>

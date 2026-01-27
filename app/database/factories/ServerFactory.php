@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\MembershipState;
 use App\Models\Cluster;
 use App\Models\Server;
 use App\Models\SshKey;
@@ -22,7 +23,7 @@ class ServerFactory extends Factory
             'public_ip' => $this->faker->ipv4(),
             'management_ip' => $this->faker->ipv4(),
             'subnet' => $this->faker->ipv4().'/24',
-            'status' => 'running',
+            'status' => MembershipState::Up,
             'ssh_key_id' => null,
             'ssh_user' => 'root',
             'created_at' => Carbon::now(),

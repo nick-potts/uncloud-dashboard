@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
+use App\Concerns\BroadcastsToWorkspace;
 use App\Contracts\Canvasable;
-use App\Http\Resources\CanvasNodeResource;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +12,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class CanvasNode extends Model
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
+    use BroadcastsEvents, BroadcastsToWorkspace, HasFactory, HasUuids {
+        BroadcastsToWorkspace::broadcastOn insteadof BroadcastsEvents;
+    }
 
     /**
      * @return MorphTo<Canvasable, $this>
@@ -23,13 +24,8 @@ class CanvasNode extends Model
         return $this->morphTo();
     }
 
-    public function broadcastOn(string $event): array
+    protected function broadcastWorkspaceId(): string
     {
-        return [new PrivateChannel("workspaces.{$this->canvasable->workspace_id}")];
-    }
-
-    public function broadcastWith(string $event): array
-    {
-        return ['model' => CanvasNodeResource::make($this)->resolve()];
+        return $this->canvasable->workspace_id;
     }
 }

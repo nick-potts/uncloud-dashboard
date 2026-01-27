@@ -3,7 +3,6 @@
 namespace App\Http\Resources;
 
 use App\Models\Service;
-use App\Services\ServiceSchema;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,13 +13,7 @@ class ServiceResource extends JsonResource
     {
         /** @var Service $service */
         $service = $this->resource;
-        $service->loadMissing(['envVars', 'httpEndpoints', 'imageSource', 'deploymentConfigs']);
-
-        $staged = $service->getStagedConfig();
-        $baseline = $service->getBaselineConfig();
-
-        $schema = app(ServiceSchema::class);
-        $hydrated = $schema->hydrate($staged, $baseline);
+        $service->loadMissing(['envVars', 'httpEndpoints', 'imageSource', 'environment.latestDeployment']);
 
         return [
             'id' => (string) $this->id,
@@ -30,8 +23,11 @@ class ServiceResource extends JsonResource
             'name' => $this->name,
             'status' => $this->resource->getStatus()->value,
 
-            /** @var array<string, object> */
-            'schema' => array_map(fn ($f) => $f->toArray(), $hydrated),
+            'config' => ServiceConfigResource::make($service->getStagedConfig()),
+            /** @var ServiceConfigResource|null */
+            'committed_config' => ServiceConfigResource::make($this->when($service->hasAppended('committed_config'), fn () => $service->committed_config)),
+            /** @var ServiceConfigResource|null */
+            'running_config' => ServiceConfigResource::make($this->when($service->hasAppended('running_config'), fn () => $service->running_config)),
 
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

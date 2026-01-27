@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createProject, createProvisioning, createService, createSshKey, deleteSshKey, destroyService, getCanvasNode, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listCanvasNodes, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListCanvasNodes, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options, storeCanvasNode, updateCanvasNode, updateServer } from '../sdk.gen';
-import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, DeleteSshKeyData, DeleteSshKeyError, DeleteSshKeyResponse, DestroyServiceData, DestroyServiceError, DestroyServiceResponse, GetCanvasNodeData, GetCanvasNodeError, GetCanvasNodeResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListCanvasNodesData, ListCanvasNodesError, ListCanvasNodesResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListCanvasNodesData, LiveListCanvasNodesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse, StoreCanvasNodeData, StoreCanvasNodeError, StoreCanvasNodeResponse, UpdateCanvasNodeData, UpdateCanvasNodeError, UpdateCanvasNodeResponse, UpdateServerData, UpdateServerError, UpdateServerResponse } from '../types.gen';
+import { createProject, createProvisioning, createService, createSshKey, deleteSshKey, destroyService, getCanvasNode, getCurrentUser, getEnvironment, getProject, getProvisioning, getService, getSshKey, listCanvasNodes, listEnvironments, listProjects, listProvisionings, listServers, listServices, listSshKeys, listWorkspaces, liveListCanvasNodes, liveListEnvironments, liveListProjects, liveListProvisionings, liveListServers, liveListServices, liveListSshKeys, liveListWorkspaces, type Options, storeCanvasNode, updateCanvasNode, updateServer, updateService } from '../sdk.gen';
+import type { CreateProjectData, CreateProjectError, CreateProjectResponse, CreateProvisioningData, CreateProvisioningError, CreateProvisioningResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSshKeyData, CreateSshKeyError, CreateSshKeyResponse, DeleteSshKeyData, DeleteSshKeyError, DeleteSshKeyResponse, DestroyServiceData, DestroyServiceError, DestroyServiceResponse, GetCanvasNodeData, GetCanvasNodeError, GetCanvasNodeResponse, GetCurrentUserData, GetCurrentUserResponse, GetEnvironmentData, GetEnvironmentError, GetEnvironmentResponse, GetProjectData, GetProjectError, GetProjectResponse, GetProvisioningData, GetProvisioningError, GetProvisioningResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSshKeyData, GetSshKeyError, GetSshKeyResponse, ListCanvasNodesData, ListCanvasNodesError, ListCanvasNodesResponse, ListEnvironmentsData, ListEnvironmentsError, ListEnvironmentsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListProvisioningsData, ListProvisioningsError, ListProvisioningsResponse, ListServersData, ListServersError, ListServersResponse, ListServicesData, ListServicesError, ListServicesResponse, ListSshKeysData, ListSshKeysError, ListSshKeysResponse, ListWorkspacesData, ListWorkspacesResponse, LiveListCanvasNodesData, LiveListCanvasNodesResponse, LiveListEnvironmentsData, LiveListEnvironmentsResponse, LiveListProjectsData, LiveListProjectsResponse, LiveListProvisioningsData, LiveListProvisioningsResponse, LiveListServersData, LiveListServersResponse, LiveListServicesData, LiveListServicesResponse, LiveListSshKeysData, LiveListSshKeysResponse, LiveListWorkspacesData, LiveListWorkspacesResponse, StoreCanvasNodeData, StoreCanvasNodeError, StoreCanvasNodeResponse, UpdateCanvasNodeData, UpdateCanvasNodeError, UpdateCanvasNodeResponse, UpdateServerData, UpdateServerError, UpdateServerResponse, UpdateServiceData, UpdateServiceError, UpdateServiceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -629,6 +629,25 @@ export const getServiceOptions = (options: Options<GetServiceData>) => queryOpti
     },
     queryKey: getServiceQueryKey(options)
 });
+
+/**
+ * Update service
+ *
+ * Applies partial config updates to a service.
+ */
+export const updateServiceMutation = (options?: Partial<Options<UpdateServiceData>>): UseMutationOptions<UpdateServiceResponse, UpdateServiceError, Options<UpdateServiceData>> => {
+    const mutationOptions: UseMutationOptions<UpdateServiceResponse, UpdateServiceError, Options<UpdateServiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateService({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getCurrentUserQueryKey = (options?: Options<GetCurrentUserData>) => createQueryKey('getCurrentUser', options);
 

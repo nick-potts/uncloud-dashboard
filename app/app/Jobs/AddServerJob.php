@@ -2,16 +2,16 @@
 
 namespace App\Jobs;
 
+use App\Concerns\HandlesProvisioning;
 use App\Enums\ProvisioningStatus;
 use App\Models\Provisioning;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Throwable;
 
 class AddServerJob implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use HandlesProvisioning, Queueable;
 
     public int $timeout = 300;
 
@@ -25,16 +25,6 @@ class AddServerJob implements ShouldBeUnique, ShouldQueue
         public string $sshPrivateKey,
         public string $sshUser = 'root',
     ) {}
-
-    public function uniqueId(): string
-    {
-        return 'add-server:'.$this->provisioning->id;
-    }
-
-    public function uniqueFor(): int
-    {
-        return 300;
-    }
 
     public function handle(): void
     {
@@ -75,33 +65,6 @@ class AddServerJob implements ShouldBeUnique, ShouldQueue
 
         $this->provisioning->update([
             'status' => ProvisioningStatus::Completed,
-            'completed_at' => now(),
-        ]);
-    }
-
-    public function failed(?Throwable $exception): void
-    {
-        $errorMessage = $exception?->getMessage() ?? 'Unknown error';
-
-        $this->provisioning->logs()->create([
-            'category' => 'error',
-            'message' => $errorMessage,
-            'is_output' => false,
-            'created_at' => now(),
-        ]);
-
-        $this->provisioning->update([
-            'status' => ProvisioningStatus::Failed,
-            'error_message' => $errorMessage,
-            'completed_at' => now(),
-        ]);
-    }
-
-    private function failProvisioning(string $message): void
-    {
-        $this->provisioning->update([
-            'status' => ProvisioningStatus::Failed,
-            'error_message' => $message,
             'completed_at' => now(),
         ]);
     }

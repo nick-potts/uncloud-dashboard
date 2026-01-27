@@ -32,7 +32,7 @@ Route::prefix('/api/v1')
         Route::apiResource('projects.environments', EnvironmentController::class)->only(['index', 'show'])->shallow();
 
         // Environment-scoped
-        Route::apiResource('environments.services', ServiceController::class)->only(['index', 'store', 'show', 'destroy'])->shallow();
+        Route::apiResource('environments.services', ServiceController::class)->only(['index', 'store', 'show', 'update', 'destroy'])->shallow();
 
         // Service-scoped
         Route::apiResource('services.canvas-nodes', CanvasNodeController::class)->only(['index', 'store', 'show', 'update'])->shallow();

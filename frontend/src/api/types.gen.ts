@@ -65,9 +65,24 @@ export type EnvironmentResource = {
 };
 
 /**
+ * MembershipState
+ */
+export type MembershipState = 'unknown' | 'up' | 'suspect' | 'down';
+
+/**
  * NodeDimentions
  */
 export type NodeDimentions = 250 | 140;
+
+/**
+ * PortConfigResource
+ */
+export type PortConfigResource = {
+    container_port: number;
+    protocol: string;
+    hostname: string | null;
+    published_port: number | null;
+};
 
 /**
  * ProjectCreateRequest
@@ -137,11 +152,28 @@ export type ServerResource = {
     public_ip: string | null;
     management_ip: string | null;
     subnet: string | null;
-    status: string;
+    status: MembershipState;
     ssh_key_id: string | null;
     ssh_user: string;
     created_at: string | null;
     updated_at: string | null;
+};
+
+/**
+ * ServiceConfigResource
+ */
+export type ServiceConfigResource = {
+    name: string;
+    image: string | null;
+    replicas: number;
+    env: {
+        [key: string]: string;
+    };
+    labels: {
+        [key: string]: string;
+    };
+    ports: Array<PortConfigResource>;
+    volumes: Array<VolumeConfigResource>;
 };
 
 /**
@@ -163,13 +195,21 @@ export type ServiceResource = {
     workspace_id: string;
     name: string;
     status: string;
-    schema: {
-        [key: string]: {
-            [key: string]: unknown;
-        };
-    };
+    config: ServiceConfigResource;
+    committed_config?: ServiceConfigResource | null;
+    running_config?: ServiceConfigResource | null;
     created_at: string | null;
     updated_at: string | null;
+};
+
+/**
+ * ServiceUpdateRequest
+ */
+export type ServiceUpdateRequest = {
+    image?: string | null;
+    replicas?: number;
+    env?: Array<string | null>;
+    labels?: Array<string | null>;
 };
 
 /**
@@ -201,6 +241,18 @@ export type UserResource = {
     default_workspace_id: string | null;
     created_at: string | null;
     updated_at: string | null;
+};
+
+/**
+ * VolumeConfigResource
+ */
+export type VolumeConfigResource = {
+    container_path: string;
+    type: string | null;
+    host_path: string | null;
+    volume_name: string | null;
+    tmpfs_size: number | null;
+    read_only: boolean;
 };
 
 /**
@@ -1229,6 +1281,56 @@ export type GetServiceResponses = {
 };
 
 export type GetServiceResponse = GetServiceResponses[keyof GetServiceResponses];
+
+export type UpdateServiceData = {
+    body?: ServiceUpdateRequest;
+    path: {
+        /**
+         * The service ID
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/v1/services/{service}';
+};
+
+export type UpdateServiceErrors = {
+    /**
+     * Not found
+     */
+    404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * Validation error
+     */
+    422: {
+        /**
+         * Errors overview.
+         */
+        message: string;
+        /**
+         * A detailed description of each field that failed validation.
+         */
+        errors: {
+            [key: string]: Array<string>;
+        };
+    };
+};
+
+export type UpdateServiceError = UpdateServiceErrors[keyof UpdateServiceErrors];
+
+export type UpdateServiceResponses = {
+    /**
+     * `ServiceResource`
+     */
+    200: ServiceResource;
+};
+
+export type UpdateServiceResponse = UpdateServiceResponses[keyof UpdateServiceResponses];
 
 export type GetCurrentUserData = {
     body?: never;

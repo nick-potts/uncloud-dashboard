@@ -2,27 +2,24 @@
 
 namespace App\Models;
 
-use App\Http\Resources\EnvironmentResource;
-use Illuminate\Broadcasting\PrivateChannel;
+use App\Concerns\BroadcastsToWorkspace;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Environment extends Model
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
-
-    public function broadcastOn(string $event): array
-    {
-        return [new PrivateChannel("workspaces.{$this->project->workspace_id}")];
+    use BroadcastsEvents, BroadcastsToWorkspace, HasFactory, HasUuids {
+        BroadcastsToWorkspace::broadcastOn insteadof BroadcastsEvents;
     }
 
-    public function broadcastWith(string $event): array
+    protected function broadcastWorkspaceId(): string
     {
-        return ['model' => EnvironmentResource::make($this)->resolve()];
+        return $this->project->workspace_id;
     }
 
     public function project(): BelongsTo
@@ -33,5 +30,20 @@ class Environment extends Model
     public function services(): HasMany
     {
         return $this->hasMany(Service::class);
+    }
+
+    public function deployments(): HasMany
+    {
+        return $this->hasMany(Deployment::class);
+    }
+
+    public function latestDeployment(): HasOne
+    {
+        return $this->hasOne(Deployment::class)->latest();
+    }
+
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
     }
 }

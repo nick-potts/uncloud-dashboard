@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Concerns\BroadcastsToWorkspace;
 use App\Http\Resources\ProjectResource;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,11 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
-
-    public function broadcastOn(string $event): array
-    {
-        return [new PrivateChannel("workspaces.{$this->workspace_id}")];
+    use BroadcastsEvents, BroadcastsToWorkspace, HasFactory, HasUuids {
+        BroadcastsToWorkspace::broadcastOn insteadof BroadcastsEvents;
     }
 
     public function broadcastWith(string $event): array

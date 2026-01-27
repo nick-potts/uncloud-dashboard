@@ -2,46 +2,36 @@
 
 namespace App\Models;
 
+use App\Concerns\BroadcastsToWorkspace;
 use App\Contracts\Canvasable;
 use App\Contracts\ProvidesImage;
-use App\Data\Cluster\PortConfig;
-use App\Data\Service\ServiceConfigSnapshot;
+use App\Data\Cluster\ServiceConfig;
 use App\Enums\CanvasableType;
 use App\Enums\DeploymentStatus;
-use App\Enums\NodeDimentions;
+use App\Enums\NodeDimensions;
 use App\Enums\ServiceStatus;
-use App\Http\Resources\ServiceResource;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Service extends Model implements Canvasable
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
+    use BroadcastsEvents, BroadcastsToWorkspace, HasFactory, HasUuids {
+        BroadcastsToWorkspace::broadcastOn insteadof BroadcastsEvents;
+    }
 
     protected function casts(): array
     {
         return [
             'labels' => 'array',
         ];
-    }
-
-    public function broadcastOn(string $event): array
-    {
-        return [new PrivateChannel("workspaces.{$this->workspace_id}")];
-    }
-
-    public function broadcastWith(string $event): array
-    {
-        return ['model' => ServiceResource::make($this)->resolve()];
     }
 
     public function project(): BelongsTo
@@ -79,20 +69,6 @@ class Service extends Model implements Canvasable
         return $this->morphOne(CanvasNode::class, 'canvasable');
     }
 
-    public function deploymentConfigs(): HasMany
-    {
-        return $this->hasMany(DeploymentConfig::class);
-    }
-
-    public function latestDeploymentConfig(): HasOne
-    {
-        return $this->hasOne(DeploymentConfig::class)->ofMany([
-            'committed_at' => 'max',
-        ], function ($query) {
-            $query->whereNot('status', DeploymentStatus::Failed);
-        });
-    }
-
     public function getDeployableImage(): ?string
     {
         $source = $this->imageSource;
@@ -106,83 +82,57 @@ class Service extends Model implements Canvasable
 
     public function getStatus(): ServiceStatus
     {
-        $latest = $this->latestDeploymentConfig;
+        $deployment = $this->environment->latestDeployment;
 
-        if (! $latest) {
+        if (! $deployment) {
             return ServiceStatus::Uncommitted;
         }
 
-        if ($latest->status === DeploymentStatus::Deploying) {
+        if ($deployment->status === DeploymentStatus::Deploying) {
             return ServiceStatus::Deploying;
         }
 
-        if (! $latest->config->image) {
+        if ($deployment->status === DeploymentStatus::Failed) {
+            return ServiceStatus::Failed;
+        }
+
+        $serviceConfig = $this->findInDeployment($deployment);
+
+        if (! $serviceConfig?->image) {
             return ServiceStatus::Offline;
         }
 
         return ServiceStatus::Online;
     }
 
-    public function getStagedConfig(): ServiceConfigSnapshot
+    public function getStagedConfig(): ServiceConfig
     {
-        return ServiceConfigSnapshot::fromService($this);
+        return ServiceConfig::fromService($this);
     }
 
-    public function getCommittedConfig(): ?ServiceConfigSnapshot
+    /** @return Attribute<?ServiceConfig, never> */
+    protected function committedConfig(): Attribute
     {
-        return $this->latestDeploymentConfig?->config;
+        return Attribute::get(function (): ?ServiceConfig {
+            $deployment = $this->environment->latestDeployment;
+
+            return $this->findInDeployment($deployment);
+        });
     }
 
-    public function getBaselineConfig(): ?ServiceConfigSnapshot
+    /** @return Attribute<?ServiceConfig, never> */
+    protected function runningConfig(): Attribute
     {
-        $deploying = $this->deploymentConfigs()
-            ->where('status', DeploymentStatus::Deploying)
-            ->latest('committed_at')
-            ->first();
+        return Attribute::get(function (): ?ServiceConfig {
+            $clusterConfig = $this->workspace->cluster?->cluster_config;
 
-        if ($deploying) {
-            return $deploying->config;
-        }
+            if (! $clusterConfig) {
+                return null;
+            }
 
-        $pending = $this->deploymentConfigs()
-            ->where('status', DeploymentStatus::Pending)
-            ->latest('committed_at')
-            ->first();
-
-        if ($pending) {
-            return $pending->config;
-        }
-
-        return $this->getRunningConfig();
-    }
-
-    public function getRunningConfig(): ?ServiceConfigSnapshot
-    {
-        $clusterConfig = $this->workspace->cluster?->cluster_config;
-
-        if (! $clusterConfig) {
-            return null;
-        }
-
-        $running = collect($clusterConfig->services)
-            ->firstWhere('name', $this->name);
-
-        if (! $running) {
-            return null;
-        }
-
-        return new ServiceConfigSnapshot(
-            image: $running->image,
-            replicas: $running->replicas,
-            env: $running->env,
-            labels: $running->labels,
-            httpEndpoints: collect($running->ports)
-                ->filter(fn (PortConfig $p) => in_array($p->protocol, ['http', 'https']))
-                ->map(fn (PortConfig $p) => [
-                    'container_port' => $p->container_port,
-                    'hostname' => $p->hostname,
-                ])->values()->all(),
-        );
+            return collect($clusterConfig->services)
+                ->firstWhere('name', $this->name);
+        });
     }
 
     public function type(): CanvasableType
@@ -190,13 +140,23 @@ class Service extends Model implements Canvasable
         return CanvasableType::Service;
     }
 
-    public function width(): NodeDimentions
+    public function width(): NodeDimensions
     {
-        return NodeDimentions::ServiceWidth;
+        return NodeDimensions::ServiceWidth;
     }
 
-    public function height(): NodeDimentions
+    public function height(): NodeDimensions
     {
-        return NodeDimentions::ServiceHeight;
+        return NodeDimensions::ServiceHeight;
+    }
+
+    private function findInDeployment(?Deployment $deployment): ?ServiceConfig
+    {
+        if (! $deployment) {
+            return null;
+        }
+
+        return collect($deployment->config->services)
+            ->firstWhere('name', $this->name);
     }
 }

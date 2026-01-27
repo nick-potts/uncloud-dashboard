@@ -2,8 +2,7 @@
 
 namespace App\Models;
 
-use App\Http\Resources\WorkspaceResource;
-use Illuminate\Broadcasting\PrivateChannel;
+use App\Concerns\BroadcastsToWorkspace;
 use Illuminate\Database\Eloquent\BroadcastsEvents;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,16 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Workspace extends Model
 {
-    use BroadcastsEvents, HasFactory, HasUuids;
-
-    public function broadcastOn(string $event): array
-    {
-        return [new PrivateChannel("workspaces.{$this->id}")];
+    use BroadcastsEvents, BroadcastsToWorkspace, HasFactory, HasUuids {
+        BroadcastsToWorkspace::broadcastOn insteadof BroadcastsEvents;
     }
 
-    public function broadcastWith(string $event): array
+    protected function broadcastWorkspaceId(): string
     {
-        return ['model' => WorkspaceResource::make($this)->resolve()];
+        return $this->id;
     }
 
     public function cluster(): HasOne

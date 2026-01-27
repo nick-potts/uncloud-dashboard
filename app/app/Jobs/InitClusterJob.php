@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Concerns\HandlesProvisioning;
 use App\Enums\ProvisioningStatus;
 use App\Models\Cluster;
 use App\Models\Provisioning;
@@ -10,11 +11,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Throwable;
 
 class InitClusterJob implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use HandlesProvisioning, Queueable;
 
     public int $timeout = 600;
 
@@ -33,11 +33,6 @@ class InitClusterJob implements ShouldBeUnique, ShouldQueue
         public string $sshUser = 'root',
     ) {
         $this->apiKey = Str::random(32);
-    }
-
-    public function uniqueId(): string
-    {
-        return 'init-cluster:'.$this->provisioning->id;
     }
 
     public function uniqueFor(): int
@@ -95,7 +90,7 @@ class InitClusterJob implements ShouldBeUnique, ShouldQueue
             'status' => ProvisioningStatus::Running,
         ]);
 
-        $keyPath = $this->writeKeyToTempFile($this->sshPrivateKey);
+        $keyPath = static::writeKeyToTempFile($this->sshPrivateKey);
 
         try {
             $target = "{$this->sshUser}@{$this->host}";
@@ -143,66 +138,8 @@ class InitClusterJob implements ShouldBeUnique, ShouldQueue
         }
     }
 
-    public function failed(?Throwable $exception): void
+    protected function handleApiUrlLine(string $url): void
     {
-        $errorMessage = $exception?->getMessage() ?? 'Unknown error';
-
-        $this->provisioning->logs()->create([
-            'category' => 'error',
-            'message' => $errorMessage,
-            'is_output' => false,
-            'created_at' => now(),
-        ]);
-
-        $this->provisioning->update([
-            'status' => ProvisioningStatus::Failed,
-            'error_message' => $errorMessage,
-            'completed_at' => now(),
-        ]);
-    }
-
-    private function failProvisioning(string $message): void
-    {
-        $this->provisioning->update([
-            'status' => ProvisioningStatus::Failed,
-            'error_message' => $message,
-            'completed_at' => now(),
-        ]);
-    }
-
-    private function parseLine(string $line): void
-    {
-        if (empty($line)) {
-            return;
-        }
-
-        // Parse special api_url line: [api_url] https://...
-        if (preg_match('/^\[api_url\]\s*(.+)$/', $line, $matches)) {
-            $this->apiUrl = trim($matches[1]);
-
-            return;
-        }
-
-        // Parse: [category] message or [category:output] message
-        if (preg_match('/^\[([^\]]+)\]\s*(.+)$/', $line, $matches)) {
-            $category = $matches[1];
-            $message = $matches[2];
-
-            $this->provisioning->logs()->create([
-                'category' => str_replace(':output', '', $category),
-                'message' => $message,
-                'is_output' => str_contains($category, ':output'),
-                'created_at' => now(),
-            ]);
-        }
-    }
-
-    private function writeKeyToTempFile(string $privateKey): string
-    {
-        $keyPath = tempnam(sys_get_temp_dir(), 'ssh_key_');
-        file_put_contents($keyPath, $privateKey);
-        chmod($keyPath, 0600);
-
-        return $keyPath;
+        $this->apiUrl = $url;
     }
 }

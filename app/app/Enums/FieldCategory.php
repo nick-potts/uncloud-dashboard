@@ -9,4 +9,5 @@ enum FieldCategory: string
     case Environment = 'environment';
     case Metadata = 'metadata';
     case Networking = 'networking';
+    case Storage = 'storage';
 }
