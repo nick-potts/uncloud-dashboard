@@ -13,8 +13,8 @@ export type CanvasNodeResource = {
     canvasable_id: string;
     x: number;
     y: number;
-    height: NodeDimentions;
-    width: NodeDimentions;
+    height: NodeDimensions;
+    width: NodeDimensions;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -70,9 +70,9 @@ export type EnvironmentResource = {
 export type MembershipState = 'unknown' | 'up' | 'suspect' | 'down';
 
 /**
- * NodeDimentions
+ * NodeDimensions
  */
-export type NodeDimentions = 250 | 140;
+export type NodeDimensions = 250 | 140;
 
 /**
  * PortConfigResource
@@ -210,6 +210,7 @@ export type ServiceUpdateRequest = {
     replicas?: number;
     env?: Array<string | null>;
     labels?: Array<string | null>;
+    include?: Array<'committed_config' | 'running_config'>;
 };
 
 /**
@@ -1255,7 +1256,9 @@ export type GetServiceData = {
          */
         service: string;
     };
-    query?: never;
+    query?: {
+        'include[]'?: 'committed_config' | 'running_config';
+    };
     url: '/v1/services/{service}';
 };
 
@@ -1268,6 +1271,21 @@ export type GetServiceErrors = {
          * Error overview.
          */
         message: string;
+    };
+    /**
+     * Validation error
+     */
+    422: {
+        /**
+         * Errors overview.
+         */
+        message: string;
+        /**
+         * A detailed description of each field that failed validation.
+         */
+        errors: {
+            [key: string]: Array<string>;
+        };
     };
 };
 

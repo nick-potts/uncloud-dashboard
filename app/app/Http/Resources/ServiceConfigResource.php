@@ -15,9 +15,9 @@ class ServiceConfigResource extends JsonResource
             'image' => $this->image,
             'replicas' => $this->replicas,
             /** @var array<string, string> */
-            'env' => $this->env,
+            'env' => (object)$this->env,
             /** @var array<string, string> */
-            'labels' => $this->labels,
+            'labels' => (object)$this->labels,
             'ports' => PortConfigResource::collection($this->ports),
             'volumes' => VolumeConfigResource::collection($this->volumes),
         ];

@@ -1134,6 +1134,24 @@
                             "type": "string",
                             "format": "uuid"
                         }
+                    },
+                    {
+                        "name": "include[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "enum": [
+                                "committed_config",
+                                "running_config"
+                            ],
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "committed_config",
+                                    "running_config"
+                                ]
+                            }
+                        }
                     }
                 ],
                 "responses": {
@@ -1146,6 +1164,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -1297,10 +1318,10 @@
                         "type": "integer"
                     },
                     "height": {
-                        "$ref": "#/components/schemas/NodeDimentions"
+                        "$ref": "#/components/schemas/NodeDimensions"
                     },
                     "width": {
-                        "$ref": "#/components/schemas/NodeDimentions"
+                        "$ref": "#/components/schemas/NodeDimensions"
                     },
                     "created_at": {
                         "type": [
@@ -1455,13 +1476,13 @@
                 ],
                 "title": "MembershipState"
             },
-            "NodeDimentions": {
+            "NodeDimensions": {
                 "type": "integer",
                 "enum": [
                     250,
                     140
                 ],
-                "title": "NodeDimentions"
+                "title": "NodeDimensions"
             },
             "PortConfigResource": {
                 "type": "object",
@@ -1964,6 +1985,16 @@
                             "type": [
                                 "string",
                                 "null"
+                            ]
+                        }
+                    },
+                    "include": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "committed_config",
+                                "running_config"
                             ]
                         }
                     }

@@ -70,9 +70,9 @@ export const zMembershipState = z.enum([
 ]);
 
 /**
- * NodeDimentions
+ * NodeDimensions
  */
-export const zNodeDimentions = z.union([z.literal(250), z.literal(140)]);
+export const zNodeDimensions = z.union([z.literal(250), z.literal(140)]);
 
 /**
  * CanvasNodeResource
@@ -83,8 +83,8 @@ export const zCanvasNodeResource = z.object({
     canvasable_id: z.string(),
     x: z.int(),
     y: z.int(),
-    height: zNodeDimentions,
-    width: zNodeDimentions,
+    height: zNodeDimensions,
+    width: zNodeDimensions,
     created_at: z.union([
         z.iso.datetime(),
         z.null()
@@ -270,7 +270,8 @@ export const zServiceUpdateRequest = z.object({
     labels: z.optional(z.array(z.union([
         z.string(),
         z.null()
-    ])))
+    ]))),
+    include: z.optional(z.array(z.enum(['committed_config', 'running_config'])))
 });
 
 /**
@@ -781,7 +782,9 @@ export const zGetServiceData = z.object({
     path: z.object({
         service: z.uuid()
     }),
-    query: z.optional(z.never())
+    query: z.optional(z.object({
+        'include[]': z.optional(z.enum(['committed_config', 'running_config']))
+    }))
 });
 
 /**
